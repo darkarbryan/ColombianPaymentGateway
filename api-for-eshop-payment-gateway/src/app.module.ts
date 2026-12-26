@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { createObserveModule } from '@nestjs/observe';
 import { HealthModule } from './modules/health/health.module';
+import { ProductsModule } from './modules/products/products.module';
 import { validateEnv } from './shared/config/validate-env';
 import { schemaMigrations } from './shared/persistence/migrations';
 import { PersistenceModule } from './shared/persistence/persistence.module';
@@ -35,6 +36,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
     PersistenceModule,
     HealthModule,
+    ProductsModule,
   ],
 })
 export class AppModule {}
