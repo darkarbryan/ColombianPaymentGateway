@@ -3,6 +3,8 @@ export const errorCodes = {
   paymentProviderUnavailable: 'PAYMENT_PROVIDER_UNAVAILABLE',
   validationError: 'VALIDATION_ERROR',
   notFound: 'NOT_FOUND',
+  invalidCity: 'INVALID_CITY',
+  unsupportedCharge: 'UNSUPPORTED_CHARGE',
   internalError: 'INTERNAL_ERROR',
 } as const;
 
@@ -12,5 +14,7 @@ export const clientMessages = {
     'El proveedor de pagos no está disponible. Intenta más tarde.',
   validationError: 'Revisa los datos enviados.',
   notFound: 'No encontramos lo que buscas.',
+  invalidCity: 'La ciudad de entrega no es válida.',
+  unsupportedCharge: 'No pudimos calcular el total. Intenta más tarde.',
   internalError: 'No pudimos completar la operación. Intenta más tarde.',
 } as const;
