@@ -1,0 +1,16 @@
+export const errorCodes = {
+  serviceUnavailable: 'SERVICE_UNAVAILABLE',
+  paymentProviderUnavailable: 'PAYMENT_PROVIDER_UNAVAILABLE',
+  validationError: 'VALIDATION_ERROR',
+  notFound: 'NOT_FOUND',
+  internalError: 'INTERNAL_ERROR',
+} as const;
+
+export const clientMessages = {
+  serviceUnavailable: 'El servicio no está disponible. Intenta más tarde.',
+  paymentProviderUnavailable:
+    'El proveedor de pagos no está disponible. Intenta más tarde.',
+  validationError: 'Revisa los datos enviados.',
+  notFound: 'No encontramos lo que buscas.',
+  internalError: 'No pudimos completar la operación. Intenta más tarde.',
+} as const;

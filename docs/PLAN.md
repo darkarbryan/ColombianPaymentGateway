@@ -49,6 +49,7 @@ F08 puede empezar en paralelo con F03 cuando F02 esté listo, porque la página 
 - Definir en `.env` la URL base, las rutas y las llaves de la pasarela, con los nombres de D-017. No versionar ese archivo.
 - Dejar el esqueleto hexagonal: `modules/` y `shared/`.
 - Elegir e instalar el ORM y la conexión a la base de datos.
+- Dejar Postgres en Docker y un `Dockerfile` del backend, según D-018.
 - Exponer `GET /api/v1/health` y `GET /api/v1/health/payment-gateway`.
 - Devolver errores amigables con `correlationId`, sin detalle interno.
 - Configurar Jest con umbral de cobertura del 80%.
