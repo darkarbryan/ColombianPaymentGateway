@@ -490,6 +490,37 @@ La consulta de una transacción usa la llave privada y ocurre solo en el backend
 
 ---
 
+## D-018 · Postgres y API en Docker; frontend en local durante el desarrollo
+
+**Estado:** Aceptada · **Área:** Backend / Frontend
+
+**Decisión**
+- Postgres corre en Docker. En esta máquina se publica en el puerto `5433`, porque el `5432` puede estar ocupado.
+- El backend tiene `Dockerfile` y un servicio en `docker-compose`, para levantar API y base con un comando al probar o desplegar.
+- En desarrollo diario, la API se ejecuta con `pnpm start:dev` y se conecta al Postgres de Docker.
+- El frontend se desarrolla con Vite en local. Dockerizarlo queda para el despliegue, si hace falta.
+
+**Consecuencias**
+- No es necesario instalar Postgres en la máquina.
+- El `.env` local usa `localhost:5433`. Dentro de Compose, la API usa el host `postgres` y el puerto `5432`.
+
+---
+
+## D-019 · Prefijo `api` y versión en la URI
+
+**Estado:** Aceptada · **Área:** Backend
+
+**Decisión**
+- El prefijo global es `api`, sin la versión.
+- La versión viaja en la URI con el versionado de Nest. La versión por defecto es `1`, así que las rutas actuales siguen en `/api/v1/...`.
+- Un endpoint futuro puede declarar otra versión, por ejemplo `2`, y publicarse en `/api/v2/...` sin mover el resto de la API.
+
+**Consecuencias**
+- `v1` no queda fijo dentro del prefijo global.
+- Los controllers actuales no declaran versión: heredan la versión por defecto.
+
+---
+
 ## Pendientes por decidir
 
 - Plataforma de despliegue del backend. Se planea Render de forma inicial; falta confirmar el plan (siempre encendido o con suspensión) y dónde se aloja el frontend, porque eso define cómo corre el cron (D-012).
