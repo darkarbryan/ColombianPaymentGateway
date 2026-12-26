@@ -25,6 +25,8 @@ const config: Config = {
     '!src/shared/http/configure-app.ts',
     '!src/**/*.module.ts',
     '!src/**/*.entity.ts',
+    '!src/shared/persistence/base.entity.ts',
+    '!src/shared/persistence/migrations.ts',
     '!src/shared/persistence/migrations/**',
     '!src/shared/persistence/seed/**',
     '!src/shared/persistence/data-source.ts',

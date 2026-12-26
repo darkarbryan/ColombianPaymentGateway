@@ -1,19 +1,11 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
 export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'FAILED' | 'EXPIRED';
 
 @Entity({ name: 'orders' })
-export class OrderEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class OrderEntity extends BaseEntity {
   @Column({ name: 'customer_id', type: 'uuid' })
   customerId: string;
 
@@ -63,10 +55,4 @@ export class OrderEntity {
     transformer: bigintTransformer,
   })
   totalInCents: number;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

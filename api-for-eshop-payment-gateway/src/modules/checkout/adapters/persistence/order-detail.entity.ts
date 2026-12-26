@@ -1,17 +1,9 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
 @Entity({ name: 'order_detail' })
-export class OrderDetailEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class OrderDetailEntity extends BaseEntity {
   @Column({ name: 'order_id', type: 'uuid' })
   orderId: string;
 
@@ -47,10 +39,4 @@ export class OrderDetailEntity {
     transformer: bigintTransformer,
   })
   taxInCents: number;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

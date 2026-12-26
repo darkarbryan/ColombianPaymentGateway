@@ -37,6 +37,7 @@ Los puertos se definen como en la arquitectura hexagonal: el caso de uso depende
 - Cada ruta o endpoint tiene su propio archivo de controller.
 - Cada archivo de controller contiene una sola función de controller.
 - El controller no valida reglas de negocio, no calcula montos y no accede a la base de datos. Llama al servicio del caso de uso y traduce el resultado a la respuesta HTTP.
+- Las entidades de persistencia extienden la entidad base de `shared`. El esquema se modifica solo con migraciones.
 
 ### Un módulo por contexto
 

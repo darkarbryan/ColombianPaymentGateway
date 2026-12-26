@@ -1,10 +1,5 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
 export type DeliveryStatus =
@@ -15,10 +10,7 @@ export type DeliveryStatus =
   | 'CANCELLED';
 
 @Entity({ name: 'delivery' })
-export class DeliveryEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class DeliveryEntity extends BaseEntity {
   @Column({ name: 'order_id', type: 'uuid', unique: true })
   orderId: string;
 
@@ -57,10 +49,4 @@ export class DeliveryEntity {
 
   @Column({ type: 'varchar', length: 20 })
   status: DeliveryStatus;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

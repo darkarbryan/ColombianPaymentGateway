@@ -1,19 +1,11 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
 export type TaxValueType = 'FIXED' | 'PERCENTAGE' | 'PER_QUANTITY';
 
 @Entity({ name: 'taxes' })
-export class TaxEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class TaxEntity extends BaseEntity {
   @Column({ type: 'varchar', length: 40, unique: true })
   code: string;
 
@@ -35,13 +27,4 @@ export class TaxEntity {
 
   @Column({ type: 'char', length: 3, nullable: true })
   currency: string | null;
-
-  @Column({ name: 'is_active', type: 'boolean', default: true })
-  isActive: boolean;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

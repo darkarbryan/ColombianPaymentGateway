@@ -1,17 +1,9 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
 @Entity({ name: 'delivery_config' })
-export class DeliveryConfigEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class DeliveryConfigEntity extends BaseEntity {
   @Column({ name: 'tax_id', type: 'uuid' })
   taxId: string;
 
@@ -24,13 +16,4 @@ export class DeliveryConfigEntity {
     transformer: bigintTransformer,
   })
   valueInCents: number;
-
-  @Column({ name: 'is_active', type: 'boolean', default: true })
-  isActive: boolean;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

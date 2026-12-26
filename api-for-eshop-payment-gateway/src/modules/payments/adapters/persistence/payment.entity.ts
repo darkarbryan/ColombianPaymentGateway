@@ -1,10 +1,5 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
 export type PaymentStatus =
@@ -16,10 +11,7 @@ export type PaymentStatus =
   | 'EXPIRED';
 
 @Entity({ name: 'payment' })
-export class PaymentEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class PaymentEntity extends BaseEntity {
   @Column({ name: 'order_id', type: 'uuid' })
   orderId: string;
 
@@ -67,10 +59,4 @@ export class PaymentEntity {
 
   @Column({ name: 'finalized_at', type: 'timestamptz', nullable: true })
   finalizedAt: Date | null;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

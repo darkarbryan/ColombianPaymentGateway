@@ -1,5 +1,5 @@
 import { DataSource } from 'typeorm';
-import { CreateSchema1766750000000 } from './migrations/1766750000000-create-schema';
+import { schemaMigrations } from './migrations';
 
 /** Builds the TypeORM data source used by migrations. */
 export function createDataSource(): DataSource {
@@ -11,7 +11,9 @@ export function createDataSource(): DataSource {
   return new DataSource({
     type: 'postgres',
     url,
-    migrations: [CreateSchema1766750000000],
+    synchronize: false,
+    migrationsRun: false,
+    migrations: schemaMigrations,
     migrationsTableName: 'schema_migration',
   });
 }

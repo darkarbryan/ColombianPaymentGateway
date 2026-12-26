@@ -1,16 +1,8 @@
-import {
-  Column,
-  CreateDateColumn,
-  Entity,
-  PrimaryGeneratedColumn,
-  UpdateDateColumn,
-} from 'typeorm';
+import { Column, Entity } from 'typeorm';
+import { BaseEntity } from './base.entity';
 
 @Entity({ name: 'application_error' })
-export class ApplicationErrorEntity {
-  @PrimaryGeneratedColumn('uuid')
-  id: string;
-
+export class ApplicationErrorEntity extends BaseEntity {
   @Column({ name: 'correlation_id', type: 'varchar', length: 80 })
   correlationId: string;
 
@@ -33,10 +25,4 @@ export class ApplicationErrorEntity {
     nullable: true,
   })
   paymentReference: string | null;
-
-  @CreateDateColumn({ name: 'created_at', type: 'timestamptz' })
-  createdAt: Date;
-
-  @UpdateDateColumn({ name: 'updated_at', type: 'timestamptz' })
-  updatedAt: Date;
 }

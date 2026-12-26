@@ -132,9 +132,10 @@ La pasarela informa el resultado de dos formas: consultando `GET /v1/transaction
 **Estado:** Aceptada · **Área:** Backend
 
 **Convenciones generales**
-- Claves primarias UUID. Todas las tablas tienen `created_at` y `updated_at`.
+- Toda entidad de persistencia extiende una entidad base con `id` UUID, `is_active`, `created_at` y `updated_at`.
+- El booleano común se llama `is_active` (`DEFAULT true`). En órdenes, pagos y entregas, `status` sigue siendo el estado de negocio enumerado.
 - Dinero siempre en enteros en centavos (`bigint`) más `currency` (COP); nunca punto flotante.
-- `is_active` (booleano, `DEFAULT true`) solo en tablas de catálogo y configuración. Las tablas transaccionales usan un **estado de negocio** enumerado.
+- El esquema se crea y se modifica solo con migraciones. La API arranca con `synchronize: false` y `migrationsRun: false`.
 - `order` es palabra reservada en SQL: la tabla se llama `orders`.
 - Llaves, secretos y URLs de la pasarela **no** se guardan en base de datos.
 
@@ -144,7 +145,7 @@ La pasarela informa el resultado de dos formas: consultando `GET /v1/transaction
 |---|---|---|
 | Catálogo | `category` | `name` (único), `description`, `is_active` |
 | Catálogo | `product` | `category_id`, `name`, `description`, `price_in_cents`, `currency`, `image_url`, `is_active` |
-| Inventario | `product_stock` | `product_id` (PK y FK, 1:1), `available_stock >= 0`, `reserved_stock >= 0 NOT NULL DEFAULT 0` |
+| Inventario | `product_stock` | `id` UUID, `product_id` (único y FK, 1:1), `available_stock >= 0`, `reserved_stock >= 0 NOT NULL DEFAULT 0`, `is_active` |
 | Pasarelas | `payment_gateway` | `name` (genérico, sin marca), `description`, `is_active` |
 | Pasarelas | `payment_gateway_configuration` | `payment_gateway_id`, `transaction_time_alive_seconds NOT NULL DEFAULT 600` (ver D-012), `is_active` (máximo una activa por pasarela, índice único parcial) |
 | Cliente | `customer` | `full_name`, `email` (único, llave natural para reutilizar), `phone_number`, `legal_id_type`, `legal_id`, `is_active` |
@@ -518,6 +519,21 @@ La consulta de una transacción usa la llave privada y ocurre solo en el backend
 **Consecuencias**
 - `v1` no queda fijo dentro del prefijo global.
 - Los controllers actuales no declaran versión: heredan la versión por defecto.
+
+---
+
+## D-020 · Entidad base y esquema solo por migraciones
+
+**Estado:** Aceptada · **Área:** Backend
+
+**Decisión**
+- Las entidades de persistencia extienden `BaseEntity`, con `id` UUID, `is_active`, `created_at` y `updated_at`.
+- El booleano compartido es `is_active`. El `status` enumerado de orden, pago y entrega se conserva como estado de negocio.
+- Crear o editar tablas se hace con migraciones versionadas. `synchronize` y `migrationsRun` quedan en `false`: arrancar la API no altera el esquema.
+
+**Consecuencias**
+- `product_stock` tiene `id` propio y `product_id` único.
+- Una base ya creada con el esquema inicial se actualiza con la migración siguiente, sin recrear las tablas.
 
 ---
 

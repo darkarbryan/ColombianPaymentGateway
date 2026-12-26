@@ -3,6 +3,7 @@
 > Persistencia de la prueba. Las reglas están en [`DECISIONS.md`](DECISIONS.md), decisiones D-007, D-008 y D-013.
 > La entidad de pagos se denomina **Pasarela de pagos colombiana**.
 > Llaves, secretos y URLs de la pasarela no se guardan en la base de datos.
+> Toda tabla tiene `id` UUID, `is_active`, `created_at` y `updated_at`. El esquema solo cambia con migraciones.
 
 ## Cómo recrear la base
 
@@ -12,7 +13,7 @@ Desde `api-for-eshop-payment-gateway`, con Postgres de Docker en el puerto `5433
 pnpm db:reset
 ```
 
-Ese comando borra el esquema `public`, aplica las migraciones y carga el seed. El seed se puede repetir con `pnpm seed`.
+Ese comando borra el esquema `public`, aplica las migraciones y carga el seed. El seed se puede repetir con `pnpm seed`. Para aplicar solo las migraciones pendientes: `pnpm migration:run`. Arrancar la API no crea ni modifica tablas.
 
 ## Tablas
 
