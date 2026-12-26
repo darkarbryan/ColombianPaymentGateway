@@ -4,6 +4,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { createObserveModule } from '@nestjs/observe';
 import { HealthModule } from './modules/health/health.module';
 import { validateEnv } from './shared/config/validate-env';
+import { PersistenceModule } from './shared/persistence/persistence.module';
 
 export const { ObserveModule, ObserveInstrument } = createObserveModule();
 
@@ -28,6 +29,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       appSecret: process.env.OBSERVE_APP_SECRET ?? 'YOUR_APP_SECRET',
       serviceId: 'api-for-eshop-payment-gateway',
     }),
+    PersistenceModule,
     HealthModule,
   ],
 })
