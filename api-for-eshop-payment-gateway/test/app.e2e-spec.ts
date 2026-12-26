@@ -3,8 +3,7 @@ import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
-import { FriendlyExceptionFilter } from './../src/shared/http/friendly-exception.filter';
-import { correlationMiddleware } from './../src/shared/http/correlation.middleware';
+import { configureApp } from './../src/shared/http/configure-app';
 import { databaseHealthPort } from './../src/modules/health/ports/database-health.port';
 import { paymentGatewayHealthPort } from './../src/modules/health/ports/payment-gateway-health.port';
 
@@ -22,9 +21,7 @@ describe('Health (e2e)', () => {
       .compile();
 
     app = moduleFixture.createNestApplication();
-    app.setGlobalPrefix('api/v1');
-    app.use(correlationMiddleware);
-    app.useGlobalFilters(new FriendlyExceptionFilter());
+    configureApp(app);
     await app.init();
   });
 

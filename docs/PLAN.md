@@ -45,7 +45,7 @@ F08 puede empezar en paralelo con F03 cuando F02 esté listo, porque la página 
 **Objetivo:** dejar las dos apps listas para recibir features, sin lógica de negocio todavía.
 
 **Backend**
-- Configurar variables de entorno, validación de entrada, prefijo `/api/v1` y CORS.
+- Configurar variables de entorno, validación de entrada, prefijo `/api`, versionado URI con `v1` por defecto y CORS.
 - Definir en `.env` la URL base, las rutas y las llaves de la pasarela, con los nombres de D-017. No versionar ese archivo.
 - Dejar el esqueleto hexagonal: `modules/` y `shared/`.
 - Elegir e instalar el ORM y la conexión a la base de datos.

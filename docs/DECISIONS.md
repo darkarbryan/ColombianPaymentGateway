@@ -506,6 +506,21 @@ La consulta de una transacción usa la llave privada y ocurre solo en el backend
 
 ---
 
+## D-019 · Prefijo `api` y versión en la URI
+
+**Estado:** Aceptada · **Área:** Backend
+
+**Decisión**
+- El prefijo global es `api`, sin la versión.
+- La versión viaja en la URI con el versionado de Nest. La versión por defecto es `1`, así que las rutas actuales siguen en `/api/v1/...`.
+- Un endpoint futuro puede declarar otra versión, por ejemplo `2`, y publicarse en `/api/v2/...` sin mover el resto de la API.
+
+**Consecuencias**
+- `v1` no queda fijo dentro del prefijo global.
+- Los controllers actuales no declaran versión: heredan la versión por defecto.
+
+---
+
 ## Pendientes por decidir
 
 - Plataforma de despliegue del backend. Se planea Render de forma inicial; falta confirmar el plan (siempre encendido o con suspensión) y dónde se aloja el frontend, porque eso define cómo corre el cron (D-012).
