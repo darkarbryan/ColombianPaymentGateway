@@ -4,10 +4,12 @@ import {
   ExceptionFilter,
   HttpException,
   HttpStatus,
+  Optional,
 } from '@nestjs/common';
 import type { Response } from 'express';
 import { AppError } from '../errors/app-error';
 import { clientMessages, errorCodes } from '../errors/error-codes';
+import { RecordApplicationErrorService } from '../errors/record-application-error.service';
 import type { RequestWithCorrelation } from './correlation.middleware';
 
 type ErrorBody = {
@@ -16,10 +18,15 @@ type ErrorBody = {
   correlationId: string;
 };
 
-/** Maps every exception to a client-safe response. */
+/** Maps every exception to a client-safe response and stores the technical failure. */
 @Catch()
 export class FriendlyExceptionFilter implements ExceptionFilter {
-  catch(exception: unknown, host: ArgumentsHost): void {
+  constructor(
+    @Optional()
+    private readonly recordApplicationError?: RecordApplicationErrorService,
+  ) {}
+
+  async catch(exception: unknown, host: ArgumentsHost): Promise<void> {
     const context = host.switchToHttp();
     const request = context.getRequest<RequestWithCorrelation>();
     const response = context.getResponse<Response>();
@@ -30,6 +37,16 @@ export class FriendlyExceptionFilter implements ExceptionFilter {
       correlationId,
       technicalMessage: mapped.technicalMessage,
     });
+
+    if (this.recordApplicationError) {
+      await this.recordApplicationError.execute({
+        correlationId,
+        operation: `${request.method ?? 'UNKNOWN'} ${request.originalUrl ?? request.url ?? ''}`.trim(),
+        internalCode: mapped.code,
+        message: mapped.technicalMessage,
+        detail: exception instanceof Error ? exception.stack ?? exception.message : String(exception),
+      });
+    }
 
     const body: ErrorBody = {
       code: mapped.code,

@@ -10,7 +10,7 @@ export function configureApp(app: INestApplication): void {
     defaultVersion: '1',
   });
   app.use(correlationMiddleware);
-  app.useGlobalFilters(new FriendlyExceptionFilter());
+  app.useGlobalFilters(app.get(FriendlyExceptionFilter));
   app.useGlobalPipes(
     new ValidationPipe({
       whitelist: true,

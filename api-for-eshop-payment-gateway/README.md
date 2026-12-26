@@ -23,7 +23,13 @@
 
 ## Description
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+API de la tienda. El modelo de datos, las migraciones y el seed están en [`docs/data-model.md`](../docs/data-model.md).
+
+Con Postgres disponible:
+
+```bash
+pnpm db:reset
+```
 
 ## Project setup
 
