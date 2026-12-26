@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { CityEntity } from '../../../geography/adapters/persistence/city.entity';
+import { DepartmentEntity } from '../../../geography/adapters/persistence/department.entity';
 import { ProductEntity } from '../../../products/adapters/persistence/product.entity';
 import type {
   QuoteCity,
@@ -19,6 +20,8 @@ export class TypeormQuoteReaderAdapter implements QuoteReaderPort {
     private readonly products: Repository<ProductEntity>,
     @InjectRepository(CityEntity)
     private readonly cities: Repository<CityEntity>,
+    @InjectRepository(DepartmentEntity)
+    private readonly departments: Repository<DepartmentEntity>,
     @InjectRepository(TaxEntity)
     private readonly taxes: Repository<TaxEntity>,
     @InjectRepository(DeliveryConfigEntity)
@@ -34,6 +37,7 @@ export class TypeormQuoteReaderAdapter implements QuoteReaderPort {
     }
     return {
       id: product.id,
+      name: product.name,
       priceInCents: product.priceInCents,
       currency: product.currency.trim(),
     };
@@ -48,7 +52,20 @@ export class TypeormQuoteReaderAdapter implements QuoteReaderPort {
         ? { id: query.cityId, isActive: true }
         : { daneCode: query.cityDaneCode, isActive: true },
     });
-    return city ? { id: city.id } : null;
+    if (!city) {
+      return null;
+    }
+    const department = await this.departments.findOne({
+      where: { id: city.departmentId, isActive: true },
+    });
+    if (!department) {
+      return null;
+    }
+    return {
+      id: city.id,
+      name: city.name,
+      departmentName: department.name,
+    };
   }
 
   async listActiveCharges(): Promise<Charge[]> {

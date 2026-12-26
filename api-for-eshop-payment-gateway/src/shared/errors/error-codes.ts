@@ -5,6 +5,8 @@ export const errorCodes = {
   notFound: 'NOT_FOUND',
   invalidCity: 'INVALID_CITY',
   unsupportedCharge: 'UNSUPPORTED_CHARGE',
+  insufficientStock: 'INSUFFICIENT_STOCK',
+  orderRequestConflict: 'ORDER_REQUEST_CONFLICT',
   internalError: 'INTERNAL_ERROR',
 } as const;
 
@@ -16,5 +18,7 @@ export const clientMessages = {
   notFound: 'No encontramos lo que buscas.',
   invalidCity: 'La ciudad de entrega no es válida.',
   unsupportedCharge: 'No pudimos calcular el total. Intenta más tarde.',
+  insufficientStock: 'No hay unidades suficientes para completar la compra.',
+  orderRequestConflict: 'Esta solicitud de compra ya existe con otros datos.',
   internalError: 'No pudimos completar la operación. Intenta más tarde.',
 } as const;

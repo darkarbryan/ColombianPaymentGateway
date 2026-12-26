@@ -4,12 +4,15 @@ export const quoteReaderPort = 'QuoteReaderPort';
 
 export type QuoteProduct = {
   id: string;
+  name: string;
   priceInCents: number;
   currency: string;
 };
 
 export type QuoteCity = {
   id: string;
+  name: string;
+  departmentName: string;
 };
 
 export interface QuoteReaderPort {
