@@ -134,7 +134,9 @@ sequenceDiagram
 | Cliente cierra el Widget sin pagar | Callback sin transacción | El pago sigue `PENDING`; puede reabrir el Widget con la misma referencia mientras no expire |
 | Pago rechazado (incluye fondos insuficientes) | Pasarela devuelve `DECLINED` + `status_message` | Pago `DECLINED`, orden `FAILED`, entrega `CANCELLED`, stock restaurado; se muestra el motivo |
 | Error de procesamiento | Pasarela devuelve `ERROR` + `status_message` | Igual que rechazado, con estado `ERROR` |
-| Falla de red al consultar la pasarela | Timeout o error HTTP | Sin cambios; el pago sigue `PENDING` y se reintenta |
+| Falla de red al consultar la pasarela | Timeout o error HTTP | Sin cambios; el pago sigue `PENDING` y se reintenta. El usuario ve un mensaje amigable y la falla se guarda con su `correlationId` (D-017) |
+| Health check de la pasarela fallido | `GET /api/v1/health/payment-gateway` | Se informa que el proveedor de pagos no está disponible y que debe intentar más tarde |
+| Health check propio fallido | `GET /api/v1/health` | Mensaje genérico: el servicio no está disponible, intenta más tarde |
 | Pago vencido | `expires_at` + margen de gracia superado (al consultar o por el cron) | Se consulta la pasarela antes de expirar; si sigue sin resultado: pago y orden `EXPIRED`, entrega `CANCELLED`, stock restaurado |
 | Aprobación tardía sobre pago expirado | Pasarela reporta `APPROVED` después de `EXPIRED` | Se intenta reservar de nuevo; sin stock, la orden queda marcada para revisión o anulación (D-010) |
 | Finalización concurrente (polling, webhook, expiración) | Compare-and-set no afecta filas | El segundo actor no hace nada |
@@ -240,6 +242,8 @@ stateDiagram-v2
 
 | Método | Ruta | Propósito |
 |---|---|---|
+| `GET` | `/api/v1/health` | Salud de nuestra API y de Postgres |
+| `GET` | `/api/v1/health/payment-gateway` | Salud de la pasarela, consultada desde el backend |
 | `GET` | `/api/v1/products/:productId` | Producto con precio y stock disponible |
 | `GET` | `/api/v1/departments` | Departamentos activos con código DANE |
 | `GET` | `/api/v1/departments/:departmentId/cities` | Ciudades activas del departamento con código DANE |

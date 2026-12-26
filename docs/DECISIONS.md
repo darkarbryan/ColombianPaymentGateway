@@ -157,6 +157,7 @@ La pasarela informa el resultado de dos formas: consultando `GET /v1/transaction
 | Configuración | `delivery_config` | `tax_id` (impuesto de envío), `city_id`, `value_in_cents >= 0`, `is_active` (máximo una activa por ciudad, índice único parcial; ver D-013) |
 | Entrega | `delivery` | `order_id` (único), `city_id`, snapshot de nombres de ciudad y departamento, destinatario, `address_line_1`, `address_line_2`, `phone_number`, `delivery_fee_in_cents`, `status` (`PENDING`, `ASSIGNED`, `SHIPPED`, `DELIVERED`, `CANCELLED`) |
 | Facturación | `purchase_invoice` | `invoice_number` (consecutivo, único), `order_id` (único), `payment_id` (único), snapshot del cliente y de valores, `issued_at` (prioridad baja: extra no exigido) |
+| Operación | `application_error` | `correlation_id`, `operation`, `internal_code`, `message`, `detail`, `payment_reference` (opcional), `created_at` (ver D-017) |
 
 **Relaciones**
 - `category` 1 — N `product`; `product` 1 — 1 `product_stock`.
@@ -408,7 +409,7 @@ Se evaluó registrar todas las request que recibe la API y todas las llamadas qu
 **Decisión**
 - No se usa nginx para este fin. Nginx solo ve las request entrantes; no ve las llamadas salientes de Nest hacia la pasarela.
 - No se agrega una base NoSQL. El volumen de la prueba no justifica una segunda base, y operarla consume tiempo del flujo, los tests y el despliegue.
-- No se persisten logs de request en base de datos mientras no estén cerrados el checkout, la cobertura superior al 80%, el README y el despliegue.
+- No se persiste el registro de todas las request. Las fallas y excepciones sí se guardan en Postgres, según D-017.
 - Si al final sobra tiempo, el registro mínimo se hace dentro de Nest y funciona igual en local y en el despliegue:
   1. Un interceptor registra cada request entrante.
   2. El adaptador de la pasarela registra cada llamada saliente.
@@ -436,6 +437,56 @@ Las reglas de arquitectura hexagonal, un controller por endpoint, módulos por c
 - Los puertos se usan como los define la arquitectura hexagonal.
 - Los commits los hace el autor del repositorio. El asistente no figura como coautor.
 - No se usa el nombre de la marca en código ni en documentación.
+
+---
+
+## D-017 · Rutas de la pasarela, health checks, errores amigables y registro de fallas
+
+**Estado:** Aceptada · **Área:** Backend / Frontend
+
+**Contexto**
+El frontend no debe ver detalles internos de la API ni de la integración con la pasarela. Para depurar, el error real tiene que quedar guardado. Además, el usuario debe saber si puede intentar pagar o si conviene esperar.
+
+**Decisión**
+
+**Variables del backend**
+La URL base, las rutas y las llaves de la pasarela viven solo en el `.env` del backend, que no se versiona. Nombres previstos:
+
+| Variable | Uso |
+|---|---|
+| `PAYMENT_GATEWAY_BASE_URL` | Prefijo de las llamadas a Sandbox |
+| `PAYMENT_GATEWAY_MERCHANT_INFO_PATH` | Información del comercio y health check de la pasarela |
+| `PAYMENT_GATEWAY_TRANSACTION_PATH` | Consulta de una transacción por id |
+| `PAYMENT_GATEWAY_PUBLIC_KEY` | Health check y dato público para abrir el Widget |
+| `PAYMENT_GATEWAY_PRIVATE_KEY` | Consulta de la transacción desde el servidor |
+| `PAYMENT_GATEWAY_INTEGRITY_SECRET` | Firma del monto |
+| `PAYMENT_GATEWAY_EVENTS_SECRET` | Solo si se implementa el webhook |
+
+La consulta de una transacción usa la llave privada y ocurre solo en el backend. El frontend recibe únicamente variables `VITE_`: URL de nuestra API, llave pública y URL del script del Widget.
+
+**Health checks**
+- `GET /api/v1/health` comprueba que nuestra API y Postgres responden.
+- `GET /api/v1/health/payment-gateway` hace que nuestro backend consulte la información del comercio en la pasarela.
+- Si falla el de la pasarela, el usuario ve que el proveedor de pagos no está disponible y que debe intentar más tarde.
+- Si falla el nuestro, el mensaje es genérico: el servicio no está disponible, intenta más tarde. No se atribuye esa falla al proveedor de pagos.
+- El frontend consulta estos health checks al entrar a pagar. No se consulta la pasarela en cada request.
+- Si la pasarela falla durante la confirmación de un pago, el pago sigue `PENDING`, se reintenta y el usuario ve un mensaje amigable.
+
+**Errores hacia el frontend**
+- La respuesta lleva un código estable, un mensaje para el usuario y un `correlationId`.
+- No se devuelven stack traces, SQL, URLs internas, nombres de llaves, cuerpos crudos de la pasarela ni mensajes técnicos de excepciones.
+- Un pago rechazado es un resultado de negocio y puede mostrar un motivo seguro. Una falla de integración se oculta y se guarda.
+
+**Registro de fallas**
+- Las excepciones y fallas de integración se guardan en `application_error`, en la misma base Postgres.
+- Se guarda fecha, `correlationId`, operación, código interno, mensaje técnico, detalle y referencia del pago si existe.
+- No se guardan datos de tarjeta, documento completo, secretos ni el cuerpo entero de la request.
+- El frontend no consulta esta tabla.
+- Esto no autoriza a guardar todas las request. Ese registro sigue fuera del alcance, según D-015 y [`LOGGING.md`](LOGGING.md).
+
+**Consecuencias**
+- El health check de la pasarela y el registro de fallas entran en la base del backend y en el modelo de datos, no como extra final.
+- Los tests cubren los dos health checks, la respuesta amigable y que el detalle técnico no sale al cliente.
 
 ---
 
