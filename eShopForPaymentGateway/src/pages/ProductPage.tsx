@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Box,
   Button,
@@ -14,7 +14,9 @@ import type { AppDispatch, RootState } from '../app/store';
 import { startDelivery } from '../features/checkout/checkout-slice';
 import { DeliveryFormDialog } from '../features/checkout/DeliveryFormDialog';
 import { PaymentSummaryBackdrop } from '../features/checkout/PaymentSummaryBackdrop';
+import { HealthToast } from '../features/health/HealthToast';
 import { checkHealth, HealthStatus } from '../features/health/health-slice';
+import { loadProduct } from '../features/products/products-slice';
 import { QuantitySelector } from '../features/products/QuantitySelector';
 import { useProduct } from '../features/products/use-product';
 import { formatCop } from '../shared/format-cop';
@@ -25,11 +27,48 @@ export function ProductPage() {
   const dispatch = useDispatch<AppDispatch>();
   const health = useSelector((state: RootState) => state.health);
   const products = useProduct(productId);
+  const healthWasUnavailable = useRef(false);
   const [quantity, setLocalQuantity] = useState(1);
 
   useEffect(() => {
     void dispatch(checkHealth());
   }, [dispatch]);
+
+  useEffect(() => {
+    if (
+      health.status === HealthStatus.ready ||
+      health.status === HealthStatus.checking ||
+      health.status === HealthStatus.idle
+    ) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      void dispatch(checkHealth());
+    }, 5000);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [dispatch, health.status]);
+
+  useEffect(() => {
+    if (
+      health.status === HealthStatus.serviceUnavailable ||
+      health.status === HealthStatus.providerUnavailable
+    ) {
+      healthWasUnavailable.current = true;
+    }
+    if (!healthWasUnavailable.current || health.status !== HealthStatus.ready) {
+      return;
+    }
+    if (products.status === RequestStatus.error) {
+      healthWasUnavailable.current = false;
+      void dispatch(loadProduct(productId));
+      return;
+    }
+    if (products.status === RequestStatus.ready) {
+      healthWasUnavailable.current = false;
+    }
+  }, [dispatch, health.status, productId, products.status]);
 
   const product = products.product;
   const outOfStock = (product?.availableStock ?? 0) < 1;
@@ -50,9 +89,7 @@ export function ProductPage() {
         mx: 'auto',
       }}
     >
-      {health.status !== HealthStatus.ready ? (
-        <Typography sx={{ mb: 2 }}>{health.message}</Typography>
-      ) : null}
+      <HealthToast />
 
       {products.status === RequestStatus.loading ||
       products.status === RequestStatus.idle ? (
