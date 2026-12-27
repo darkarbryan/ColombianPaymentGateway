@@ -238,7 +238,7 @@ stateDiagram-v2
 
 ## 9. Endpoints involucrados (propuesta)
 
-> Contrato tentativo; la versión definitiva se publicará en Swagger o en la colección de Postman.
+> Contrato publicado en Swagger en `/api/docs`.
 
 | Método | Ruta | Propósito |
 |---|---|---|
