@@ -8,21 +8,24 @@ export function CheckoutResume() {
   const paymentReference = useSelector(
     (state: RootState) => state.checkout.paymentReference,
   );
-  const restoredReference = useRef(paymentReference);
+  const resumeChecked = useRef(false);
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    const reference = restoredReference.current;
-    if (!reference) {
+    if (resumeChecked.current) {
       return;
     }
-    const resultPath = `/payments/${reference}`;
+    resumeChecked.current = true;
+    if (!paymentReference) {
+      return;
+    }
+    const resultPath = `/payments/${paymentReference}`;
     if (location.pathname === resultPath) {
       return;
     }
     navigate(resultPath, { replace: true });
-  }, [location.pathname, navigate]);
+  }, [location.pathname, navigate, paymentReference]);
 
   return null;
 }
