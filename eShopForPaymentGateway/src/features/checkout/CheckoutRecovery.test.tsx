@@ -1,5 +1,6 @@
 import { jest } from '@jest/globals';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { createAppStore } from '../../app/store';
@@ -176,6 +177,32 @@ describe('checkout recovery', () => {
         String(url).includes('/api/v1/payments/pay-ref-1'),
       ),
     ).toBe(true);
+  });
+
+  it('stays on the product page after returning from an approved payment', async () => {
+    const user = userEvent.setup({ delay: null });
+    const store = createAppStore({ persistCheckout: true });
+    store.dispatch(startDelivery({ productId: product.id, quantity: 1 }));
+    store.dispatch(saveDelivery(delivery));
+    store.dispatch(
+      rememberCheckout({
+        orderRequestKey: 'order-key-1',
+        paymentReference: 'pay-ref-1',
+      }),
+    );
+
+    renderRestoredApp(PaymentStatus.approved);
+
+    expect(await screen.findByText('Pago aprobado')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Volver al producto' }));
+
+    expect(
+      await screen.findByRole('heading', { name: product.name }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { name: 'Resultado del pago' }),
+    ).not.toBeInTheDocument();
+    expect(window.localStorage.getItem('checkoutProgress')).toBeNull();
   });
 
   it('does not leave the summary when a payment reference is stored during checkout', async () => {
