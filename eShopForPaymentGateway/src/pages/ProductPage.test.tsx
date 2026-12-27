@@ -6,6 +6,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { checkoutReducer } from '../features/checkout/checkout-slice';
 import { geographyReducer } from '../features/checkout/geography-slice';
+import { quoteReducer } from '../features/checkout/quote-slice';
 import { healthMessages } from '../features/health/health-messages';
 import { healthReducer } from '../features/health/health-slice';
 import { productsReducer } from '../features/products/products-slice';
@@ -28,6 +29,7 @@ function renderProduct(availableStock = 20) {
       products: productsReducer,
       checkout: checkoutReducer,
       geography: geographyReducer,
+      quote: quoteReducer,
     },
   });
 
@@ -133,6 +135,7 @@ describe('ProductPage', () => {
         products: productsReducer,
         checkout: checkoutReducer,
         geography: geographyReducer,
+      quote: quoteReducer,
       },
     });
 
@@ -177,6 +180,7 @@ describe('ProductPage', () => {
         products: productsReducer,
         checkout: checkoutReducer,
         geography: geographyReducer,
+      quote: quoteReducer,
       },
     });
 

@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { apiGet, ApiClientError } from './api-client';
+import { apiGet, apiPost, ApiClientError } from './api-client';
 
 describe('apiGet', () => {
   const originalFetch = global.fetch;
@@ -60,5 +60,40 @@ describe('apiGet', () => {
     await expect(apiGet('/api/v1/health')).rejects.toMatchObject({
       body: { code: 'SERVICE_UNAVAILABLE' },
     });
+  });
+});
+
+describe('apiPost', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.VITE_API_URL = 'http://localhost:3000';
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it('sends JSON and returns the parsed body', async () => {
+    const fetchMock = jest.fn(async () =>
+      Promise.resolve({
+        ok: true,
+        json: async () => ({ totalInCents: 12878500 }),
+      } as Response),
+    );
+    global.fetch = fetchMock as typeof fetch;
+
+    await expect(
+      apiPost('/api/v1/checkouts/quote', { cityId: 'city-1' }),
+    ).resolves.toEqual({ totalInCents: 12878500 });
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/checkouts/quote',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cityId: 'city-1' }),
+      },
+    );
   });
 });
