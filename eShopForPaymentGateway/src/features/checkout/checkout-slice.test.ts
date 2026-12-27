@@ -1,4 +1,11 @@
-import { CheckoutStep, checkoutReducer, setQuantity, startDelivery } from './checkout-slice';
+import {
+  CheckoutStep,
+  checkoutReducer,
+  saveDeliveryDraft,
+  setQuantity,
+  startDelivery,
+} from './checkout-slice';
+import { emptyDeliveryDetails } from './checkout-types';
 
 describe('checkoutReducer', () => {
   it('stores the chosen quantity', () => {
@@ -17,5 +24,25 @@ describe('checkoutReducer', () => {
 
     expect(state.step).toBe(CheckoutStep.delivery);
     expect(state.quantity).toBe(2);
+  });
+
+  it('keeps the delivery step while a draft is saved', () => {
+    const started = checkoutReducer(
+      undefined,
+      startDelivery({
+        productId: '8f3c1a2e-4b6d-4e91-9c0a-1f2e3d4c5b6a',
+        quantity: 1,
+      }),
+    );
+    const state = checkoutReducer(
+      started,
+      saveDeliveryDraft({
+        ...emptyDeliveryDetails,
+        fullName: 'Ana Perez',
+      }),
+    );
+
+    expect(state.step).toBe(CheckoutStep.delivery);
+    expect(state.delivery?.fullName).toBe('Ana Perez');
   });
 });
