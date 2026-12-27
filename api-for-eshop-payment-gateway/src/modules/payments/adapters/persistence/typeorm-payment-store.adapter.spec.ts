@@ -15,6 +15,20 @@ const payment = {
 };
 
 describe('TypeormPaymentStoreAdapter', () => {
+  it('lists pending payments due for expiration', async () => {
+    const adapter = createAdapter({
+      find: jest.fn().mockResolvedValue([
+        { ...payment, expiresAt: new Date('2026-12-26T22:50:00.000Z') },
+      ]),
+    });
+
+    await expect(
+      adapter.findDuePending(new Date('2026-12-26T22:58:00.000Z')),
+    ).resolves.toEqual([
+      expect.objectContaining({ reference: 'ref-1', status: 'PENDING' }),
+    ]);
+  });
+
   it('returns a payment by reference', async () => {
     const adapter = createAdapter({
       findOne: jest.fn().mockResolvedValue({ ...payment }),
@@ -93,6 +107,43 @@ describe('TypeormPaymentStoreAdapter', () => {
     expect(queries.some((sql) => sql.includes('reserved_stock = reserved_stock -'))).toBe(
       true,
     );
+  });
+
+  it('marks the order expired when the payment expires', async () => {
+    const updates: unknown[] = [];
+    const manager = {
+      query: jest.fn().mockResolvedValue([[{ id: 'row-1' }], 1]),
+      getRepository: jest.fn((entity: { name: string }) => {
+        if (entity.name === 'OrderDetailEntity') {
+          return {
+            find: jest.fn().mockResolvedValue([
+              { productId: 'product-1', quantity: 1 },
+            ]),
+          };
+        }
+        return {
+          update: jest.fn(async (_where: unknown, values: unknown) => {
+            updates.push(values);
+          }),
+        };
+      }),
+    };
+    const adapter = createAdapter(
+      {},
+      jest.fn(async (work: (manager: unknown) => Promise<boolean>) => work(manager)),
+    );
+
+    await expect(
+      adapter.finalize({
+        paymentId: 'payment-1',
+        orderId: 'order-1',
+        status: 'EXPIRED',
+        statusMessage: 'El pago expiró.',
+        paymentMethodType: null,
+        finalizedAt: new Date(),
+      }),
+    ).resolves.toBe(true);
+    expect(updates).toContainEqual({ status: 'EXPIRED' });
   });
 
   it('does nothing when the payment is no longer pending', async () => {
@@ -193,6 +244,7 @@ describe('TypeormPaymentStoreAdapter', () => {
 function createAdapter(
   repository: {
     findOne?: unknown;
+    find?: unknown;
     save?: unknown;
   },
   transaction?: unknown,

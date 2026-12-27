@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
-import { DataSource, QueryFailedError } from 'typeorm';
+import { DataSource, LessThanOrEqual, QueryFailedError } from 'typeorm';
 import { DeliveryEntity } from '../../../checkout/adapters/persistence/delivery.entity';
 import { OrderDetailEntity } from '../../../checkout/adapters/persistence/order-detail.entity';
 import { OrderEntity } from '../../../checkout/adapters/persistence/order.entity';
@@ -24,6 +24,18 @@ export class TypeormPaymentStoreAdapter implements PaymentStorePort {
       where: { reference, isActive: true },
     });
     return payment ? toStoredPayment(payment) : null;
+  }
+
+  async findDuePending(cutoff: Date): Promise<StoredPayment[]> {
+    const payments = await this.dataSource.getRepository(PaymentEntity).find({
+      where: {
+        status: 'PENDING',
+        isActive: true,
+        expiresAt: LessThanOrEqual(cutoff),
+      },
+      order: { expiresAt: 'ASC' },
+    });
+    return payments.map(toStoredPayment);
   }
 
   async saveGatewayTransactionId(
@@ -98,9 +110,14 @@ export class TypeormPaymentStoreAdapter implements PaymentStorePort {
       }
 
       const approved = input.status === 'APPROVED';
+      const orderStatus = approved
+        ? 'PAID'
+        : input.status === 'EXPIRED'
+          ? 'EXPIRED'
+          : 'FAILED';
       await manager.getRepository(OrderEntity).update(
         { id: input.orderId },
-        { status: approved ? 'PAID' : 'FAILED' },
+        { status: orderStatus },
       );
       await manager.getRepository(DeliveryEntity).update(
         { orderId: input.orderId },
@@ -157,6 +174,7 @@ function toStoredPayment(payment: PaymentEntity): StoredPayment {
     currency: payment.currency.trim(),
     status: payment.status,
     statusMessage: payment.statusMessage,
+    expiresAt: payment.expiresAt,
   };
 }
 

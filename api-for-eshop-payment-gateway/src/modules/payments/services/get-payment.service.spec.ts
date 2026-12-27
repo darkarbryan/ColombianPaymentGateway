@@ -12,11 +12,13 @@ const pending = {
   currency: 'COP',
   status: 'PENDING' as const,
   statusMessage: null,
+  expiresAt: new Date('2026-12-26T23:10:00.000Z'),
 };
 
 function createService(overrides: {
   payments?: Record<string, unknown>;
   gateway?: Record<string, unknown>;
+  expire?: Record<string, unknown>;
 } = {}) {
   const payments = {
     findByReference: jest.fn().mockResolvedValue(pending),
@@ -35,12 +37,17 @@ function createService(overrides: {
     }),
     ...overrides.gateway,
   };
+  const expire = {
+    execute: jest.fn().mockResolvedValue({ ...pending, status: 'EXPIRED' }),
+    ...overrides.expire,
+  };
   const service = new GetPaymentService(
     payments as never,
     gateway as never,
     { now: () => new Date('2026-12-26T23:00:00.000Z') },
+    expire as never,
   );
-  return { service, payments, gateway };
+  return { service, payments, gateway, expire };
 }
 
 describe('GetPaymentService', () => {
@@ -206,5 +213,21 @@ describe('GetPaymentService', () => {
       statusCode: 503,
     });
     expect(mismatch.payments.finalize).not.toHaveBeenCalled();
+  });
+
+  it('expires a pending payment after the grace period', async () => {
+    const due = {
+      ...pending,
+      expiresAt: new Date('2026-12-26T22:50:00.000Z'),
+    };
+    const { service, expire, gateway } = createService({
+      payments: { findByReference: jest.fn().mockResolvedValue(due) },
+    });
+
+    await expect(service.execute('ref-1')).resolves.toMatchObject({
+      status: 'EXPIRED',
+    });
+    expect(expire.execute).toHaveBeenCalledWith('ref-1');
+    expect(gateway.findTransaction).not.toHaveBeenCalled();
   });
 });

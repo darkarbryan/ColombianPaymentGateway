@@ -16,6 +16,8 @@ import {
   type PaymentStorePort,
   type StoredPayment,
 } from '../ports/payment-store.port';
+import { ExpirePaymentsService } from './expire-payments.service';
+import { isDueForExpiration } from './payment-expiration';
 
 export type PaymentView = {
   reference: string;
@@ -41,6 +43,7 @@ export class GetPaymentService {
     private readonly gateway: PaymentGatewayPort,
     @Inject(paymentClockPort)
     private readonly clock: PaymentClockPort,
+    private readonly expirePaymentsService: ExpirePaymentsService,
   ) {}
 
   async execute(reference: string): Promise<PaymentView> {
@@ -54,7 +57,16 @@ export class GetPaymentService {
       );
     }
 
-    if (payment.status !== 'PENDING' || !payment.gatewayTransactionId) {
+    if (payment.status !== 'PENDING') {
+      return toView(payment);
+    }
+
+    if (isDueForExpiration(payment.expiresAt, this.clock.now())) {
+      const expired = await this.expirePaymentsService.execute(reference);
+      return toView(expired ?? payment);
+    }
+
+    if (!payment.gatewayTransactionId) {
       return toView(payment);
     }
 

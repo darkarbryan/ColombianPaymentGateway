@@ -18,12 +18,13 @@ export type StoredPayment = {
   currency: string;
   status: PaymentStatus;
   statusMessage: string | null;
+  expiresAt: Date;
 };
 
 export type FinalizePaymentInput = {
   paymentId: string;
   orderId: string;
-  status: Exclude<PaymentStatus, 'PENDING' | 'EXPIRED'>;
+  status: Exclude<PaymentStatus, 'PENDING'>;
   statusMessage: string | null;
   paymentMethodType: string | null;
   finalizedAt: Date;
@@ -31,6 +32,7 @@ export type FinalizePaymentInput = {
 
 export interface PaymentStorePort {
   findByReference(reference: string): Promise<StoredPayment | null>;
+  findDuePending(cutoff: Date): Promise<StoredPayment[]>;
   saveGatewayTransactionId(
     paymentId: string,
     gatewayTransactionId: string,
