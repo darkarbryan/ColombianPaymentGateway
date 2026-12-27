@@ -7,6 +7,7 @@ export const errorCodes = {
   unsupportedCharge: 'UNSUPPORTED_CHARGE',
   insufficientStock: 'INSUFFICIENT_STOCK',
   orderRequestConflict: 'ORDER_REQUEST_CONFLICT',
+  paymentTransactionConflict: 'PAYMENT_TRANSACTION_CONFLICT',
   internalError: 'INTERNAL_ERROR',
 } as const;
 
@@ -20,5 +21,7 @@ export const clientMessages = {
   unsupportedCharge: 'No pudimos calcular el total. Intenta más tarde.',
   insufficientStock: 'No hay unidades suficientes para completar la compra.',
   orderRequestConflict: 'Esta solicitud de compra ya existe con otros datos.',
+  paymentTransactionConflict:
+    'Esta transacción de pago no se puede asociar a la compra.',
   internalError: 'No pudimos completar la operación. Intenta más tarde.',
 } as const;

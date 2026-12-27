@@ -5,6 +5,7 @@ import { createObserveModule } from '@nestjs/observe';
 import { CheckoutModule } from './modules/checkout/checkout.module';
 import { GeographyModule } from './modules/geography/geography.module';
 import { HealthModule } from './modules/health/health.module';
+import { PaymentsModule } from './modules/payments/payments.module';
 import { ProductsModule } from './modules/products/products.module';
 import { validateEnv } from './shared/config/validate-env';
 import { schemaMigrations } from './shared/persistence/migrations';
@@ -41,6 +42,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     ProductsModule,
     GeographyModule,
     CheckoutModule,
+    PaymentsModule,
   ],
 })
 export class AppModule {}
