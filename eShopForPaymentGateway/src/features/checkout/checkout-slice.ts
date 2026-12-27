@@ -9,6 +9,8 @@ type CheckoutState = {
   productId: string | null;
   quantity: number;
   delivery: DeliveryDetails | null;
+  orderRequestKey: string | null;
+  paymentReference: string | null;
 };
 
 const initialState: CheckoutState = {
@@ -16,6 +18,8 @@ const initialState: CheckoutState = {
   productId: null,
   quantity: 1,
   delivery: null,
+  orderRequestKey: null,
+  paymentReference: null,
 };
 
 const checkoutSlice = createSlice({
@@ -40,9 +44,29 @@ const checkoutSlice = createSlice({
       state.delivery = action.payload;
       state.step = CheckoutStep.summary;
     },
+    rememberOrderRequestKey(state, action: PayloadAction<string>) {
+      state.orderRequestKey = action.payload;
+    },
+    rememberCheckout(
+      state,
+      action: PayloadAction<{ orderRequestKey: string; paymentReference: string }>,
+    ) {
+      state.orderRequestKey = action.payload.orderRequestKey;
+      state.paymentReference = action.payload.paymentReference;
+    },
+    resetCheckout() {
+      return initialState;
+    },
   },
 });
 
-export const { setQuantity, startDelivery, closeDelivery, saveDelivery } =
-  checkoutSlice.actions;
+export const {
+  setQuantity,
+  startDelivery,
+  closeDelivery,
+  saveDelivery,
+  rememberOrderRequestKey,
+  rememberCheckout,
+  resetCheckout,
+} = checkoutSlice.actions;
 export const checkoutReducer = checkoutSlice.reducer;

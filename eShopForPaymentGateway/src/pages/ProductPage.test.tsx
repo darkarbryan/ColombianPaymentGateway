@@ -96,6 +96,7 @@ describe('ProductPage', () => {
     expect(
       await screen.findByRole('button', { name: 'Pagar con tarjeta de crédito' }),
     ).toBeEnabled();
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     await user.click(
       screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }),
     );
@@ -116,9 +117,16 @@ describe('ProductPage', () => {
     ).toBeDisabled();
   });
 
-  it('shows the service message when health fails', async () => {
-    global.fetch = jest.fn(async () =>
-      Promise.resolve({
+  it('shows a persistent error toast and disables payment when the API health check fails', async () => {
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/api/v1/products/')) {
+        return {
+          ok: true,
+          json: async () => product,
+        } as Response;
+      }
+      return {
         ok: false,
         status: 503,
         json: async () => ({
@@ -126,8 +134,8 @@ describe('ProductPage', () => {
           message: healthMessages.serviceUnavailable,
           correlationId: 'corr-1',
         }),
-      } as Response),
-    ) as typeof fetch;
+      } as Response;
+    }) as typeof fetch;
 
     const store = configureStore({
       reducer: {
@@ -135,7 +143,7 @@ describe('ProductPage', () => {
         products: productsReducer,
         checkout: checkoutReducer,
         geography: geographyReducer,
-      quote: quoteReducer,
+        quote: quoteReducer,
       },
     });
 
@@ -150,8 +158,71 @@ describe('ProductPage', () => {
     );
 
     expect(
-      await screen.findAllByText(healthMessages.serviceUnavailable),
-    ).not.toHaveLength(0);
+      await screen.findByRole('heading', { name: product.name }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      healthMessages.serviceUnavailable,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }),
+    ).toBeDisabled();
+  });
+
+  it('shows a persistent warning toast and disables payment when the provider health check fails', async () => {
+    global.fetch = jest.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/api/v1/products/')) {
+        return {
+          ok: true,
+          json: async () => product,
+        } as Response;
+      }
+      if (url.includes('/api/v1/health/payment-gateway')) {
+        return {
+          ok: false,
+          status: 503,
+          json: async () => ({
+            code: 'PAYMENT_PROVIDER_UNAVAILABLE',
+            message: healthMessages.providerUnavailable,
+            correlationId: 'corr-2',
+          }),
+        } as Response;
+      }
+      return {
+        ok: true,
+        json: async () => ({ status: 'ok' }),
+      } as Response;
+    }) as typeof fetch;
+
+    const store = configureStore({
+      reducer: {
+        health: healthReducer,
+        products: productsReducer,
+        checkout: checkoutReducer,
+        geography: geographyReducer,
+        quote: quoteReducer,
+      },
+    });
+
+    render(
+      <Provider store={store}>
+        <MemoryRouter initialEntries={[`/products/${product.id}`]}>
+          <Routes>
+            <Route path="/products/:productId" element={<ProductPage />} />
+          </Routes>
+        </MemoryRouter>
+      </Provider>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: product.name }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      healthMessages.providerUnavailable,
+    );
+    expect(
+      screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }),
+    ).toBeDisabled();
   });
 
   it('shows a safe message when the product cannot be loaded', async () => {
@@ -180,7 +251,7 @@ describe('ProductPage', () => {
         products: productsReducer,
         checkout: checkoutReducer,
         geography: geographyReducer,
-      quote: quoteReducer,
+        quote: quoteReducer,
       },
     });
 

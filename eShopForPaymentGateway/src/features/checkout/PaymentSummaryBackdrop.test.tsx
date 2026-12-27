@@ -2,6 +2,7 @@ import { jest } from '@jest/globals';
 import { configureStore } from '@reduxjs/toolkit';
 import { render, screen } from '@testing-library/react';
 import { Provider } from 'react-redux';
+import { MemoryRouter } from 'react-router-dom';
 import { checkoutReducer, saveDelivery, startDelivery } from './checkout-slice';
 import { emptyDeliveryDetails } from './checkout-types';
 import { PaymentSummaryBackdrop } from './PaymentSummaryBackdrop';
@@ -47,7 +48,9 @@ function renderSummary(fetchImpl: typeof fetch) {
 
   render(
     <Provider store={store}>
-      <PaymentSummaryBackdrop />
+      <MemoryRouter>
+        <PaymentSummaryBackdrop />
+      </MemoryRouter>
     </Provider>,
   );
 }

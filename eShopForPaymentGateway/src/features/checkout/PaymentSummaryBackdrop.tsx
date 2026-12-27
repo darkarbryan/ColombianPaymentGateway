@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import {
   Backdrop,
   Button,
@@ -8,17 +8,29 @@ import {
   Typography,
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import type { AppDispatch, RootState } from '../../app/store';
+import { getPaymentWidget } from '../../infrastructure/widget/browser-payment-widget';
 import { formatCop } from '../../shared/format-cop';
 import { RequestStatus } from '../../shared/request-status';
-import { CheckoutStep, startDelivery } from './checkout-slice';
+import { registerPaymentTransaction } from '../transactions/payment-api';
+import {
+  CheckoutStep,
+  rememberCheckout,
+  rememberOrderRequestKey,
+  startDelivery,
+} from './checkout-slice';
+import { checkoutErrorMessage, createCheckout } from './create-checkout';
 import { clearQuote, loadQuote } from './quote-slice';
 
 export function PaymentSummaryBackdrop() {
   const dispatch = useDispatch<AppDispatch>();
   const checkout = useSelector((state: RootState) => state.checkout);
   const quoteState = useSelector((state: RootState) => state.quote);
+  const navigate = useNavigate();
   const open = checkout.step === CheckoutStep.summary;
+  const [paying, setPaying] = useState(false);
+  const [payMessage, setPayMessage] = useState('');
 
   useEffect(() => {
     if (!open || !checkout.productId || !checkout.delivery) {
@@ -47,7 +59,54 @@ export function PaymentSummaryBackdrop() {
   ]);
 
   const quote = quoteState.quote;
-  const canPay = quoteState.status === RequestStatus.ready && quote !== null;
+  const canPay =
+    quoteState.status === RequestStatus.ready && quote !== null && !paying;
+
+  async function pay() {
+    if (!checkout.productId || !checkout.delivery || paying) {
+      return;
+    }
+    setPaying(true);
+    setPayMessage('');
+    const orderRequestKey = checkout.orderRequestKey ?? crypto.randomUUID();
+    dispatch(rememberOrderRequestKey(orderRequestKey));
+    try {
+      const created = await createCheckout({
+        orderRequestKey,
+        productId: checkout.productId,
+        quantity: checkout.quantity,
+        delivery: checkout.delivery,
+      });
+      dispatch(
+        rememberCheckout({
+          orderRequestKey,
+          paymentReference: created.reference,
+        }),
+      );
+      const widgetResult = await getPaymentWidget().open({
+        publicKey: created.publicKey,
+        currency: created.currency,
+        amountInCents: created.amountInCents,
+        reference: created.reference,
+        integritySignature: created.integritySignature,
+        expiresAt: created.expiresAt,
+        taxInCents: created.taxInCents,
+      });
+      if (!widgetResult.transactionId) {
+        setPayMessage('El pago sigue pendiente. Puedes intentarlo de nuevo.');
+        return;
+      }
+      await registerPaymentTransaction(
+        created.reference,
+        widgetResult.transactionId,
+      );
+      navigate(`/payments/${created.reference}`);
+    } catch (error) {
+      setPayMessage(checkoutErrorMessage(error));
+    } finally {
+      setPaying(false);
+    }
+  }
 
   return (
     <Backdrop
@@ -73,6 +132,8 @@ export function PaymentSummaryBackdrop() {
             <Typography>{quoteState.message}</Typography>
           ) : null}
 
+          {payMessage ? <Typography>{payMessage}</Typography> : null}
+
           {quote ? (
             <>
               <SummaryRow
@@ -96,6 +157,9 @@ export function PaymentSummaryBackdrop() {
             fullWidth
             variant="contained"
             disabled={!canPay}
+            onClick={() => {
+              void pay();
+            }}
           >
             Pagar
           </Button>

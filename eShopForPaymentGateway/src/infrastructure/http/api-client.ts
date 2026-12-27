@@ -56,6 +56,15 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   });
 }
 
+/** Patches JSON on the backend and returns only client-safe error messages. */
+export async function apiPatch<T>(path: string, body: unknown): Promise<T> {
+  return apiRequest<T>(path, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+}
+
 async function readErrorBody(response: Response): Promise<ApiErrorBody> {
   try {
     const body = (await response.json()) as Partial<ApiErrorBody>;

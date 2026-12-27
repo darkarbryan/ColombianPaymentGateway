@@ -11,6 +11,11 @@ export const theme = createTheme({
       xl: 1536,
     },
   },
+  palette: {
+    info: { main: '#1565c0' },
+    warning: { main: '#ed6c02' },
+    error: { main: '#c62828' },
+  },
   typography: {
     fontFamily: 'system-ui, Segoe UI, Roboto, sans-serif',
   },

@@ -1,5 +1,5 @@
 import { jest } from '@jest/globals';
-import { apiGet, apiPost, ApiClientError } from './api-client';
+import { apiGet, apiPatch, apiPost, ApiClientError } from './api-client';
 
 describe('apiGet', () => {
   const originalFetch = global.fetch;
@@ -93,6 +93,43 @@ describe('apiPost', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ cityId: 'city-1' }),
+      },
+    );
+  });
+});
+
+describe('apiPatch', () => {
+  const originalFetch = global.fetch;
+
+  beforeEach(() => {
+    process.env.VITE_API_URL = 'http://localhost:3000';
+  });
+
+  afterEach(() => {
+    global.fetch = originalFetch;
+    jest.restoreAllMocks();
+  });
+
+  it('sends JSON and returns the parsed body', async () => {
+    const fetchMock = jest.fn(async () =>
+      Promise.resolve({
+        ok: true,
+        json: async () => ({ gatewayTransactionId: 'txn-1' }),
+      } as Response),
+    );
+    global.fetch = fetchMock as typeof fetch;
+
+    await expect(
+      apiPatch('/api/v1/payments/pay-ref-1', {
+        gatewayTransactionId: 'txn-1',
+      }),
+    ).resolves.toEqual({ gatewayTransactionId: 'txn-1' });
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://localhost:3000/api/v1/payments/pay-ref-1',
+      {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ gatewayTransactionId: 'txn-1' }),
       },
     );
   });
