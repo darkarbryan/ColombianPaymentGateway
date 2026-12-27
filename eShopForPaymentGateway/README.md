@@ -1,75 +1,51 @@
-# React + TypeScript + Vite
+# Tienda
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+SPA en React para el flujo de compra: producto, datos de entrega, resumen, Widget y resultado.
 
-Currently, two official plugins are available:
+## Requisitos
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 22 o superior
+- pnpm
+- La API corriendo en `http://localhost:3000`
 
-## React Compiler
+Sigue primero el README de [`api-for-eshop-payment-gateway`](../api-for-eshop-payment-gateway/README.md).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Variables de entorno
 
-## Expanding the ESLint configuration
+Copia `.env.example` a `.env`. El frontend solo lee variables `VITE_`.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+| Variable | Uso |
+|---|---|
+| `VITE_API_URL` | URL de la API, sin barra final. Ejemplo: `http://localhost:3000` |
+| `VITE_WIDGET_SCRIPT_URL` | URL del script del Widget de la Pasarela de pagos colombiana |
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+No pongas llaves privadas en el frontend. La llave pública llega desde el checkout.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+## Cómo correr la app
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
+```bash
+pnpm install
+pnpm dev
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+Abre `http://localhost:5173`. La ruta inicial lleva al producto del seed.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+El botón de pago se habilita cuando los health checks de la API y de la pasarela responden bien. Si recargas el navegador, el checkout recupera el paso guardado. Si hay un pago pendiente, vuelve a la pantalla de resultado.
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## Tests y cobertura
 
+```bash
+pnpm run test
+pnpm run test:cov
 ```
+
+Resultado de `pnpm run test:cov`:
+
+| Métrica | Cobertura |
+|---|---|
+| Statements | 89.49% |
+| Branches | 82.37% |
+| Functions | 91.83% |
+| Lines | 89.48% |
+
+El umbral del proyecto es 80% en las cuatro métricas.

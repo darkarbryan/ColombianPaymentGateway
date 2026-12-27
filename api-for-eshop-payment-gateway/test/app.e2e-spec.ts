@@ -4,6 +4,7 @@ import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from './../src/app.module';
 import { configureApp } from './../src/shared/http/configure-app';
+import { configureOpenApi } from './../src/shared/http/configure-openapi';
 import { databaseHealthPort } from './../src/modules/health/ports/database-health.port';
 import { paymentGatewayHealthPort } from './../src/modules/health/ports/payment-gateway-health.port';
 
@@ -22,6 +23,7 @@ describe('Health (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     configureApp(app);
+    configureOpenApi(app);
     await app.init();
   });
 
@@ -37,6 +39,17 @@ describe('Health (e2e)', () => {
       .get('/api/v1/health/payment-gateway')
       .expect(200)
       .expect({ status: 'ok' });
+  });
+
+  it('GET /api/docs-json', async () => {
+    const response = await request(app.getHttpServer())
+      .get('/api/docs-json')
+      .expect(200);
+
+    expect(response.body.paths['/api/v1/health']).toBeDefined();
+    expect(response.body.paths['/api/v1/products/{productId}']).toBeDefined();
+    expect(response.body.paths['/api/v1/checkouts']).toBeDefined();
+    expect(response.body.paths['/api/v1/payments/{reference}']).toBeDefined();
   });
 
   afterEach(async () => {

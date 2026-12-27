@@ -23,6 +23,8 @@ const config: Config = {
     'src/**/*.(t|j)s',
     '!src/main.ts',
     '!src/shared/http/configure-app.ts',
+    '!src/shared/http/configure-openapi.ts',
+    '!src/shared/http/api-error.response.ts',
     '!src/**/*.module.ts',
     '!src/**/*.entity.ts',
     '!src/shared/persistence/base.entity.ts',
