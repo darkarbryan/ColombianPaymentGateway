@@ -1,10 +1,11 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { ApiClientError, apiGet } from '../../infrastructure/http/api-client';
+import { RequestStatus } from '../../shared/request-status';
 import type { CityOption, DepartmentOption } from './checkout-types';
 
 type GeographyState = {
-  departmentsStatus: 'idle' | 'loading' | 'ready' | 'error';
-  citiesStatus: 'idle' | 'loading' | 'ready' | 'error';
+  departmentsStatus: RequestStatus;
+  citiesStatus: RequestStatus;
   departments: DepartmentOption[];
   cities: CityOption[];
   citiesDepartmentId: string | null;
@@ -12,8 +13,8 @@ type GeographyState = {
 };
 
 const initialState: GeographyState = {
-  departmentsStatus: 'idle',
-  citiesStatus: 'idle',
+  departmentsStatus: RequestStatus.idle,
+  citiesStatus: RequestStatus.idle,
   departments: [],
   cities: [],
   citiesDepartmentId: null,
@@ -58,38 +59,38 @@ const geographySlice = createSlice({
     clearCities(state) {
       state.cities = [];
       state.citiesDepartmentId = null;
-      state.citiesStatus = 'idle';
+      state.citiesStatus = RequestStatus.idle;
     },
   },
   extraReducers: (builder) => {
     builder
       .addCase(loadDepartments.pending, (state) => {
-        state.departmentsStatus = 'loading';
+        state.departmentsStatus = RequestStatus.loading;
         state.message = '';
       })
       .addCase(loadDepartments.fulfilled, (state, action) => {
-        state.departmentsStatus = 'ready';
+        state.departmentsStatus = RequestStatus.ready;
         state.departments = action.payload;
       })
       .addCase(loadDepartments.rejected, (state, action) => {
-        state.departmentsStatus = 'error';
+        state.departmentsStatus = RequestStatus.error;
         state.message =
           typeof action.payload === 'string'
             ? action.payload
             : fallbackMessage;
       })
       .addCase(loadCities.pending, (state) => {
-        state.citiesStatus = 'loading';
+        state.citiesStatus = RequestStatus.loading;
         state.cities = [];
         state.message = '';
       })
       .addCase(loadCities.fulfilled, (state, action) => {
-        state.citiesStatus = 'ready';
+        state.citiesStatus = RequestStatus.ready;
         state.cities = action.payload.cities;
         state.citiesDepartmentId = action.payload.departmentId;
       })
       .addCase(loadCities.rejected, (state, action) => {
-        state.citiesStatus = 'error';
+        state.citiesStatus = RequestStatus.error;
         state.cities = [];
         state.message =
           typeof action.payload === 'string'

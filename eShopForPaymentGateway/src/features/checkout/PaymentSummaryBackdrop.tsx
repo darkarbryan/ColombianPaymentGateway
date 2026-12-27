@@ -10,14 +10,15 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../app/store';
 import { formatCop } from '../../shared/format-cop';
-import { startDelivery } from './checkout-slice';
+import { RequestStatus } from '../../shared/request-status';
+import { CheckoutStep, startDelivery } from './checkout-slice';
 import { clearQuote, loadQuote } from './quote-slice';
 
 export function PaymentSummaryBackdrop() {
   const dispatch = useDispatch<AppDispatch>();
   const checkout = useSelector((state: RootState) => state.checkout);
   const quoteState = useSelector((state: RootState) => state.quote);
-  const open = checkout.step === 'summary';
+  const open = checkout.step === CheckoutStep.summary;
 
   useEffect(() => {
     if (!open || !checkout.productId || !checkout.delivery) {
@@ -46,7 +47,7 @@ export function PaymentSummaryBackdrop() {
   ]);
 
   const quote = quoteState.quote;
-  const canPay = quoteState.status === 'ready' && quote !== null;
+  const canPay = quoteState.status === RequestStatus.ready && quote !== null;
 
   return (
     <Backdrop
@@ -63,11 +64,12 @@ export function PaymentSummaryBackdrop() {
             Resumen de pago
           </Typography>
 
-          {quoteState.status === 'loading' || quoteState.status === 'idle' ? (
+          {quoteState.status === RequestStatus.loading ||
+          quoteState.status === RequestStatus.idle ? (
             <CircularProgress aria-label="Calculando el resumen" />
           ) : null}
 
-          {quoteState.status === 'error' ? (
+          {quoteState.status === RequestStatus.error ? (
             <Typography>{quoteState.message}</Typography>
           ) : null}
 

@@ -2,12 +2,13 @@ import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
-export type DeliveryStatus =
-  | 'PENDING'
-  | 'ASSIGNED'
-  | 'SHIPPED'
-  | 'DELIVERED'
-  | 'CANCELLED';
+export enum DeliveryStatus {
+  pending = 'PENDING',
+  assigned = 'ASSIGNED',
+  shipped = 'SHIPPED',
+  delivered = 'DELIVERED',
+  cancelled = 'CANCELLED',
+}
 
 @Entity({ name: 'delivery' })
 export class DeliveryEntity extends BaseEntity {

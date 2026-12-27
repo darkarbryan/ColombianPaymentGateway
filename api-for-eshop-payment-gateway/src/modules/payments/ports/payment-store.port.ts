@@ -1,4 +1,4 @@
-import type { PaymentStatus } from '../adapters/persistence/payment.entity';
+import { PaymentStatus } from '../adapters/persistence/payment.entity';
 
 export const paymentStorePort = 'PaymentStorePort';
 
@@ -24,7 +24,7 @@ export type StoredPayment = {
 export type FinalizePaymentInput = {
   paymentId: string;
   orderId: string;
-  status: Exclude<PaymentStatus, 'PENDING'>;
+  status: Exclude<PaymentStatus, PaymentStatus.pending>;
   statusMessage: string | null;
   paymentMethodType: string | null;
   finalizedAt: Date;

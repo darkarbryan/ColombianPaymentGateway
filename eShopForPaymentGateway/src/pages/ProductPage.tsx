@@ -14,10 +14,11 @@ import type { AppDispatch, RootState } from '../app/store';
 import { startDelivery } from '../features/checkout/checkout-slice';
 import { DeliveryFormDialog } from '../features/checkout/DeliveryFormDialog';
 import { PaymentSummaryBackdrop } from '../features/checkout/PaymentSummaryBackdrop';
-import { checkHealth } from '../features/health/health-slice';
+import { checkHealth, HealthStatus } from '../features/health/health-slice';
 import { QuantitySelector } from '../features/products/QuantitySelector';
 import { useProduct } from '../features/products/use-product';
 import { formatCop } from '../shared/format-cop';
+import { RequestStatus } from '../shared/request-status';
 
 export function ProductPage() {
   const { productId = '' } = useParams();
@@ -33,8 +34,8 @@ export function ProductPage() {
   const product = products.product;
   const outOfStock = (product?.availableStock ?? 0) < 1;
   const canPay =
-    health.status === 'ready' &&
-    products.status === 'ready' &&
+    health.status === HealthStatus.ready &&
+    products.status === RequestStatus.ready &&
     !outOfStock &&
     quantity >= 1 &&
     quantity <= (product?.availableStock ?? 0);
@@ -49,15 +50,16 @@ export function ProductPage() {
         mx: 'auto',
       }}
     >
-      {health.status !== 'ready' ? (
+      {health.status !== HealthStatus.ready ? (
         <Typography sx={{ mb: 2 }}>{health.message}</Typography>
       ) : null}
 
-      {products.status === 'loading' || products.status === 'idle' ? (
+      {products.status === RequestStatus.loading ||
+      products.status === RequestStatus.idle ? (
         <CircularProgress aria-label="Cargando producto" />
       ) : null}
 
-      {products.status === 'error' ? (
+      {products.status === RequestStatus.error ? (
         <Typography>{products.message}</Typography>
       ) : null}
 

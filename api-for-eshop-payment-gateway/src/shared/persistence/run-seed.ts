@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
 import { loadEnv } from './load-env';
+import { ChargeCode, ChargeValueType } from '../../modules/checkout/charge-codes';
 import { seedIds } from './seed/seed-ids';
 
 type Geography = {
@@ -129,32 +130,32 @@ async function seedTaxes(client: pg.Client): Promise<void> {
   const taxes = [
     [
       seedIds.vatTaxId,
-      'VAT',
+      ChargeCode.vat,
       'IVA',
       'IVA incluido en el precio del producto.',
-      'PERCENTAGE',
+      ChargeValueType.percentage,
       1900,
       null,
     ],
     [
       seedIds.baseFeeTaxId,
-      'BASE_FEE',
+      ChargeCode.baseFee,
       'Tarifa base',
       'Tarifa base del 1,5% sobre el subtotal.',
-      'PERCENTAGE',
+      ChargeValueType.percentage,
       150,
       null,
     ],
     [
       seedIds.deliveryFeeTaxId,
-      'DELIVERY_FEE',
+      ChargeCode.deliveryFee,
       'Tarifa de envío',
       'Tarifa de envío por defecto cuando la ciudad no tiene una propia.',
-      'FIXED',
+      ChargeValueType.fixed,
       1000000,
       'COP',
     ],
-  ] as const;
+  ];
 
   for (const tax of taxes) {
     await client.query(

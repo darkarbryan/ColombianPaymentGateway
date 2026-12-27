@@ -2,7 +2,10 @@ import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, QueryFailedError } from 'typeorm';
 import { PaymentGatewayConfigurationEntity } from '../../../payments/adapters/persistence/payment-gateway-configuration.entity';
-import { PaymentEntity } from '../../../payments/adapters/persistence/payment.entity';
+import {
+  PaymentEntity,
+  PaymentStatus,
+} from '../../../payments/adapters/persistence/payment.entity';
 import {
   DuplicateOrderRequestError,
   InsufficientStockError,
@@ -11,9 +14,9 @@ import {
   type StoredCheckout,
 } from '../../ports/checkout-store.port';
 import { CustomerEntity } from './customer.entity';
-import { DeliveryEntity } from './delivery.entity';
+import { DeliveryEntity, DeliveryStatus } from './delivery.entity';
 import { OrderDetailEntity } from './order-detail.entity';
-import { OrderEntity } from './order.entity';
+import { OrderEntity, OrderStatus } from './order.entity';
 
 @Injectable()
 export class TypeormCheckoutStoreAdapter implements CheckoutStorePort {
@@ -133,7 +136,7 @@ export class TypeormCheckoutStoreAdapter implements CheckoutStorePort {
         const order = await manager.getRepository(OrderEntity).save({
           customerId: customerRows[0].id,
           orderRequestKey: input.orderRequestKey,
-          status: 'PENDING_PAYMENT',
+          status: OrderStatus.pendingPayment,
           currency: input.currency,
           subtotalInCents: input.subtotalInCents,
           baseFeeInCents: input.baseFeeInCents,
@@ -166,7 +169,7 @@ export class TypeormCheckoutStoreAdapter implements CheckoutStorePort {
           addressLine2: input.delivery.addressLine2,
           phoneNumber: input.delivery.phoneNumber,
           deliveryFeeInCents: input.delivery.deliveryFeeInCents,
-          status: 'PENDING',
+          status: DeliveryStatus.pending,
         });
 
         await manager.getRepository(PaymentEntity).save({
@@ -176,7 +179,7 @@ export class TypeormCheckoutStoreAdapter implements CheckoutStorePort {
           gatewayTransactionId: null,
           amountInCents: input.totalInCents,
           currency: input.currency,
-          status: 'PENDING',
+          status: PaymentStatus.pending,
           statusMessage: null,
           paymentMethodType: null,
           expiresAt: input.expiresAt,

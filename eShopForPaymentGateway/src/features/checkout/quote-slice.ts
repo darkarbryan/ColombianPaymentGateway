@@ -1,15 +1,16 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { ApiClientError, apiPost } from '../../infrastructure/http/api-client';
+import { RequestStatus } from '../../shared/request-status';
 import type { QuoteBreakdown, QuoteRequest } from './quote-types';
 
 type QuoteState = {
-  status: 'idle' | 'loading' | 'ready' | 'error';
+  status: RequestStatus;
   quote: QuoteBreakdown | null;
   message: string;
 };
 
 const initialState: QuoteState = {
-  status: 'idle',
+  status: RequestStatus.idle,
   quote: null,
   message: '',
 };
@@ -34,7 +35,7 @@ const quoteSlice = createSlice({
   initialState,
   reducers: {
     clearQuote(state) {
-      state.status = 'idle';
+      state.status = RequestStatus.idle;
       state.quote = null;
       state.message = '';
     },
@@ -42,16 +43,16 @@ const quoteSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(loadQuote.pending, (state) => {
-        state.status = 'loading';
+        state.status = RequestStatus.loading;
         state.quote = null;
         state.message = '';
       })
       .addCase(loadQuote.fulfilled, (state, action) => {
-        state.status = 'ready';
+        state.status = RequestStatus.ready;
         state.quote = action.payload;
       })
       .addCase(loadQuote.rejected, (state, action) => {
-        state.status = 'error';
+        state.status = RequestStatus.error;
         state.quote = null;
         state.message =
           typeof action.payload === 'string'
