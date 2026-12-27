@@ -36,6 +36,7 @@ const config: Config = {
     '!src/shared/persistence/run-migrations.ts',
     '!src/shared/persistence/run-seed.ts',
     '!src/shared/persistence/reset-database.ts',
+    '!src/shared/persistence/deploy-database.ts',
     '!src/shared/persistence/bigint.transformer.ts',
     'libs/**/*.(t|j)s',
     'apps/**/*.(t|j)s',

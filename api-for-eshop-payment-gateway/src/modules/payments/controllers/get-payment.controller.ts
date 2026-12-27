@@ -1,4 +1,4 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, ParseUUIDPipe } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -23,11 +23,14 @@ export class GetPaymentController {
     description:
       'Returns the stored status. While the payment is PENDING, the backend also asks the Pasarela de pagos colombiana for the real result.',
   })
-  @ApiParam({ name: 'reference', example: 'pay-ref-1' })
+  @ApiParam({
+    name: 'reference',
+    example: '402388bf-e1f3-43ff-8234-8260d5d0b674',
+  })
   @ApiOkResponse({
     schema: {
       example: {
-        reference: 'pay-ref-1',
+        reference: '402388bf-e1f3-43ff-8234-8260d5d0b674',
         status: 'PENDING',
         statusMessage: null,
         amountInCents: 12878500,
@@ -36,7 +39,9 @@ export class GetPaymentController {
     },
   })
   @ApiResponse({ status: 404, type: ApiErrorResponse })
-  execute(@Param('reference') reference: string): Promise<PaymentView> {
+  execute(
+    @Param('reference', new ParseUUIDPipe()) reference: string,
+  ): Promise<PaymentView> {
     return this.getPaymentService.execute(reference);
   }
 }

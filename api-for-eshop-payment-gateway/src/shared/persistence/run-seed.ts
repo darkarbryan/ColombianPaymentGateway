@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import pg from 'pg';
+import { readDatabaseSsl } from './database-ssl';
 import { loadEnv } from './load-env';
 import { ChargeCode, ChargeValueType } from '../../modules/checkout/charge-codes';
 import { seedIds } from './seed/seed-ids';
@@ -26,7 +27,10 @@ export async function runSeed(): Promise<void> {
   }
 
   const geography = readGeography();
-  const client = new pg.Client({ connectionString: url });
+  const client = new pg.Client({
+    connectionString: url,
+    ssl: readDatabaseSsl(url),
+  });
   await client.connect();
 
   try {
@@ -95,10 +99,7 @@ async function seedCatalog(client: pg.Client): Promise<void> {
   await client.query(
     `INSERT INTO product_stock (product_id, available_stock, reserved_stock)
      VALUES ($1, 20, 0)
-     ON CONFLICT (product_id) DO UPDATE
-     SET available_stock = EXCLUDED.available_stock,
-         reserved_stock = EXCLUDED.reserved_stock,
-         updated_at = now()`,
+     ON CONFLICT (product_id) DO NOTHING`,
     [seedIds.productId],
   );
 }
@@ -179,27 +180,31 @@ async function seedGeography(
   client: pg.Client,
   geography: Geography,
 ): Promise<void> {
-  for (const department of geography.departments) {
-    await client.query(
-      `INSERT INTO department (dane_code, name, is_active)
-       VALUES ($1, $2, true)
-       ON CONFLICT (dane_code) DO UPDATE
-       SET name = EXCLUDED.name, is_active = true, updated_at = now()`,
-      [department.daneCode, department.name],
-    );
-  }
+  await client.query(
+    `INSERT INTO department (dane_code, name, is_active)
+     SELECT dane_code, name, true
+     FROM UNNEST($1::text[], $2::text[]) AS src(dane_code, name)
+     ON CONFLICT (dane_code) DO UPDATE
+     SET name = EXCLUDED.name, is_active = true, updated_at = now()`,
+    [
+      geography.departments.map((department) => department.daneCode),
+      geography.departments.map((department) => department.name),
+    ],
+  );
 
-  for (const city of geography.cities) {
-    await client.query(
-      `INSERT INTO city (department_id, dane_code, name, is_active)
-       SELECT department.id, $1, $2, true
-       FROM department
-       WHERE department.dane_code = $3
-       ON CONFLICT (dane_code) DO UPDATE
-       SET name = EXCLUDED.name, is_active = true, updated_at = now()`,
-      [city.daneCode, city.name, city.departmentDaneCode],
-    );
-  }
+  await client.query(
+    `INSERT INTO city (department_id, dane_code, name, is_active)
+     SELECT department.id, src.dane_code, src.name, true
+     FROM UNNEST($1::text[], $2::text[], $3::text[]) AS src(dane_code, name, department_dane_code)
+     INNER JOIN department ON department.dane_code = src.department_dane_code
+     ON CONFLICT (dane_code) DO UPDATE
+     SET name = EXCLUDED.name, is_active = true, updated_at = now()`,
+    [
+      geography.cities.map((city) => city.daneCode),
+      geography.cities.map((city) => city.name),
+      geography.cities.map((city) => city.departmentDaneCode),
+    ],
+  );
 }
 
 async function seedDeliveryConfigs(client: pg.Client): Promise<void> {

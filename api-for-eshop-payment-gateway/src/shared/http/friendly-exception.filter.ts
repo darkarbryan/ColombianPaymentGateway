@@ -38,7 +38,7 @@ export class FriendlyExceptionFilter implements ExceptionFilter {
       technicalMessage: mapped.technicalMessage,
     });
 
-    if (this.recordApplicationError) {
+    if (this.recordApplicationError && mapped.statusCode >= 500) {
       await this.recordApplicationError.execute({
         correlationId,
         operation: `${request.method ?? 'UNKNOWN'} ${request.originalUrl ?? request.url ?? ''}`.trim(),
@@ -85,6 +85,14 @@ export class FriendlyExceptionFilter implements ExceptionFilter {
         return {
           code: errorCodes.notFound,
           clientMessage: clientMessages.notFound,
+          statusCode,
+          technicalMessage: exception.message,
+        };
+      }
+      if (statusCode === HttpStatus.TOO_MANY_REQUESTS) {
+        return {
+          code: errorCodes.rateLimitExceeded,
+          clientMessage: clientMessages.rateLimitExceeded,
           statusCode,
           technicalMessage: exception.message,
         };

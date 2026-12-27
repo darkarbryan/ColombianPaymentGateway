@@ -5,6 +5,7 @@
   "author": "",
   "private": true,
   "license": "UNLICENSED",
+  "packageManager": "pnpm@10.25.0",
   "scripts": {
     "build": "nest build",
     "deploy": "nest deploy",
@@ -16,6 +17,7 @@
     "migration:run": "pnpm build && node dist/shared/persistence/run-migrations.js",
     "seed": "pnpm build && node dist/shared/persistence/run-seed.js",
     "db:reset": "pnpm build && node dist/shared/persistence/reset-database.js",
+    "db:deploy": "pnpm build && node dist/shared/persistence/deploy-database.js",
     "lint": "oxlint --type-aware src/ test/",
     "test": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js",
     "test:watch": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --watch",

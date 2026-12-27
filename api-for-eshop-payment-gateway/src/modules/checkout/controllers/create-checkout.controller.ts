@@ -28,7 +28,7 @@ export class CreateCheckoutController {
     description: 'Checkout created',
     schema: {
       example: {
-        reference: 'pay-ref-1',
+        reference: '402388bf-e1f3-43ff-8234-8260d5d0b674',
         amountInCents: 12878500,
         currency: 'COP',
         integritySignature: 'signature',
@@ -45,6 +45,7 @@ export class CreateCheckoutController {
   @ApiResponse({ status: 400, type: ApiErrorResponse })
   @ApiResponse({ status: 404, type: ApiErrorResponse })
   @ApiResponse({ status: 409, type: ApiErrorResponse })
+  @ApiResponse({ status: 429, type: ApiErrorResponse })
   @ApiResponse({ status: 422, type: ApiErrorResponse })
   async execute(
     @Body() body: CreateCheckoutDto,

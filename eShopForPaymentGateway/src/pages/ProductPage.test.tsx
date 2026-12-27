@@ -74,7 +74,7 @@ describe('ProductPage', () => {
   });
 
   it('renders the seed product and lets the shopper choose a quantity', async () => {
-    const user = userEvent.setup();
+    const user = userEvent.setup({ delay: null });
     renderProduct();
 
     expect(

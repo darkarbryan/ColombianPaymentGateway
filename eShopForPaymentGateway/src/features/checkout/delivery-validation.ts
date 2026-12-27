@@ -10,6 +10,8 @@ export type DeliveryErrors = Partial<Record<DeliveryField, string>>;
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const phonePattern = /^\d{7,15}$/;
+const legalIdPattern = /^[A-Za-z0-9-]{4,40}$/;
+const unsafeTextPattern = /[<>]/;
 
 function requiredText(value: string, maxLength: number): string | null {
   const trimmed = value.trim();
@@ -18,6 +20,9 @@ function requiredText(value: string, maxLength: number): string | null {
   }
   if (trimmed.length > maxLength) {
     return `Usa máximo ${maxLength} caracteres.`;
+  }
+  if (unsafeTextPattern.test(trimmed)) {
+    return 'Quita los caracteres no permitidos.';
   }
   return null;
 }
@@ -53,9 +58,11 @@ export function validateDelivery(details: DeliveryDetails): DeliveryErrors {
     errors.legalIdType = 'Elige un tipo de documento.';
   }
 
-  const legalIdError = requiredText(details.legalId, 40);
-  if (legalIdError) {
-    errors.legalId = legalIdError;
+  const legalId = details.legalId.trim();
+  if (!legalId) {
+    errors.legalId = 'Este campo es obligatorio.';
+  } else if (!legalIdPattern.test(legalId)) {
+    errors.legalId = 'Ingresa un documento de 4 a 40 letras, números o guiones.';
   }
 
   const recipientError = requiredText(details.recipientName, 160);

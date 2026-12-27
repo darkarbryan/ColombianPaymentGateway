@@ -1,6 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Transform, Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsEmail,
@@ -16,6 +17,9 @@ import {
 import { QuoteItemDto } from './quote-checkout.dto';
 
 const legalIdTypes = ['CC', 'CE', 'NIT', 'PP', 'TI', 'PPT'] as const;
+const safeTextPattern = /^[^<>]+$/;
+const phonePattern = /^\d{7,15}$/;
+const legalIdPattern = /^[A-Za-z0-9-]{4,40}$/;
 
 function trimString({ value }: { value: unknown }): unknown {
   return typeof value === 'string' ? value.trim() : value;
@@ -31,6 +35,7 @@ export class CheckoutCustomerDto {
   @IsString()
   @MinLength(1)
   @MaxLength(160)
+  @Matches(safeTextPattern)
   fullName: string;
 
   @ApiProperty({ example: 'ana@example.com' })
@@ -42,8 +47,7 @@ export class CheckoutCustomerDto {
   @ApiProperty({ example: '3001234567' })
   @Transform(trimString)
   @IsString()
-  @MinLength(1)
-  @MaxLength(30)
+  @Matches(phonePattern)
   phoneNumber: string;
 
   @ApiProperty({ enum: legalIdTypes, example: 'CC' })
@@ -53,8 +57,7 @@ export class CheckoutCustomerDto {
   @ApiProperty({ example: '123456789' })
   @Transform(trimString)
   @IsString()
-  @MinLength(1)
-  @MaxLength(40)
+  @Matches(legalIdPattern)
   legalId: string;
 }
 
@@ -64,6 +67,7 @@ export class CheckoutDeliveryDto {
   @IsString()
   @MinLength(1)
   @MaxLength(160)
+  @Matches(safeTextPattern)
   recipientName: string;
 
   @ApiProperty({ example: 'Calle 1 # 2-3' })
@@ -71,6 +75,7 @@ export class CheckoutDeliveryDto {
   @IsString()
   @MinLength(1)
   @MaxLength(180)
+  @Matches(safeTextPattern)
   addressLine1: string;
 
   @ApiPropertyOptional({ example: 'Apto 401' })
@@ -78,13 +83,13 @@ export class CheckoutDeliveryDto {
   @Transform(trimString)
   @IsString()
   @MaxLength(180)
+  @Matches(/^[^<>]*$/)
   addressLine2?: string;
 
   @ApiProperty({ example: '3001234567' })
   @Transform(trimString)
   @IsString()
-  @MinLength(1)
-  @MaxLength(30)
+  @Matches(phonePattern)
   phoneNumber: string;
 
   @ApiPropertyOptional({
@@ -115,6 +120,7 @@ export class CreateCheckoutDto {
   @ApiProperty({ type: [QuoteItemDto] })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(5)
   @ValidateNested({ each: true })
   @Type(() => QuoteItemDto)
   items: QuoteItemDto[];

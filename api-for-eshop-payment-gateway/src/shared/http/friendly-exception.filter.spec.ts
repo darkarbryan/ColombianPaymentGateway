@@ -53,6 +53,19 @@ describe('FriendlyExceptionFilter', () => {
     );
   });
 
+  it('maps a rate limit response to a friendly message', async () => {
+    const { status, json } = await run(
+      new HttpException('ThrottlerException: Too Many Requests', HttpStatus.TOO_MANY_REQUESTS),
+    );
+
+    expect(status).toHaveBeenCalledWith(429);
+    expect(json).toHaveBeenCalledWith({
+      code: errorCodes.rateLimitExceeded,
+      message: clientMessages.rateLimitExceeded,
+      correlationId: 'corr-1',
+    });
+  });
+
   it('maps a validation error to a friendly message', async () => {
     const { status, json } = await run(new BadRequestException('quantity must be positive'));
 
@@ -134,6 +147,32 @@ describe('FriendlyExceptionFilter', () => {
       message: clientMessages.internalError,
       correlationId: 'corr-9',
     });
+  });
+
+  it('does not store client validation failures', async () => {
+    const execute = jest.fn(async () => undefined);
+    const filterWithStore = new FriendlyExceptionFilter({
+      execute,
+    } as never);
+    const json = jest.fn();
+    const status = jest.fn().mockReturnValue({ json });
+    const host = {
+      switchToHttp: () => ({
+        getRequest: () => ({
+          correlationId: 'corr-8',
+          method: 'POST',
+          originalUrl: '/api/v1/checkouts',
+        }),
+        getResponse: () => ({ status }),
+      }),
+    };
+
+    await filterWithStore.catch(
+      new BadRequestException('quantity must be positive'),
+      host as never,
+    );
+
+    expect(execute).not.toHaveBeenCalled();
   });
 
   it('uses a fallback correlation id and message for unknown failures', async () => {
