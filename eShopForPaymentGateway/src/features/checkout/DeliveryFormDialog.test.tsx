@@ -3,7 +3,7 @@ import { configureStore } from '@reduxjs/toolkit';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
-import { checkoutReducer, startDelivery } from './checkout-slice';
+import { CheckoutStep, checkoutReducer, startDelivery } from './checkout-slice';
 import { DeliveryFormDialog } from './DeliveryFormDialog';
 import { geographyReducer } from './geography-slice';
 
@@ -96,7 +96,7 @@ describe('DeliveryFormDialog', () => {
     expect(await screen.findAllByText('Este campo es obligatorio.')).not.toHaveLength(
       0,
     );
-    expect(store.getState().checkout.step).toBe('delivery');
+    expect(store.getState().checkout.step).toBe(CheckoutStep.delivery);
     expect(store.getState().checkout.delivery).toBeNull();
   });
 
@@ -130,7 +130,7 @@ describe('DeliveryFormDialog', () => {
     await user.click(await screen.findByRole('option', { name: city.name }));
     await user.click(screen.getByRole('button', { name: 'Continuar' }));
 
-    expect(store.getState().checkout.step).toBe('summary');
+    expect(store.getState().checkout.step).toBe(CheckoutStep.summary);
     expect(store.getState().checkout.delivery).toMatchObject({
       fullName: 'Ana Perez',
       email: 'ana@example.com',
@@ -146,7 +146,7 @@ describe('DeliveryFormDialog', () => {
     await screen.findByRole('heading', { name: 'Datos de entrega' });
     await user.click(screen.getByRole('button', { name: 'Cancelar' }));
 
-    expect(store.getState().checkout.step).toBe('product');
+    expect(store.getState().checkout.step).toBe(CheckoutStep.product);
   });
 
   it('shows a safe message when departments cannot be loaded', async () => {

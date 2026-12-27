@@ -20,13 +20,12 @@ export class ApiClientError extends Error {
 
 const fallbackMessage = 'No pudimos completar la operación. Intenta más tarde.';
 
-/** Calls the backend and returns only client-safe error messages. */
-export async function apiGet<T>(path: string): Promise<T> {
+async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const { apiUrl } = readEnv();
   let response: Response;
 
   try {
-    response = await fetch(`${apiUrl}${path}`);
+    response = await fetch(`${apiUrl}${path}`, init);
   } catch {
     throw new ApiClientError(0, {
       code: 'SERVICE_UNAVAILABLE',
@@ -41,6 +40,20 @@ export async function apiGet<T>(path: string): Promise<T> {
   }
 
   return (await response.json()) as T;
+}
+
+/** Calls the backend and returns only client-safe error messages. */
+export async function apiGet<T>(path: string): Promise<T> {
+  return apiRequest<T>(path);
+}
+
+/** Posts JSON to the backend and returns only client-safe error messages. */
+export async function apiPost<T>(path: string, body: unknown): Promise<T> {
+  return apiRequest<T>(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
 }
 
 async function readErrorBody(response: Response): Promise<ApiErrorBody> {

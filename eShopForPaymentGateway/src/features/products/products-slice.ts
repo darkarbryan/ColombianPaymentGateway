@@ -1,15 +1,16 @@
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { ApiClientError, apiGet } from '../../infrastructure/http/api-client';
+import { RequestStatus } from '../../shared/request-status';
 import type { Product } from './product-types';
 
 type ProductsState = {
-  status: 'idle' | 'loading' | 'ready' | 'error';
+  status: RequestStatus;
   product: Product | null;
   message: string;
 };
 
 const initialState: ProductsState = {
-  status: 'idle',
+  status: RequestStatus.idle,
   product: null,
   message: '',
 };
@@ -36,16 +37,16 @@ const productsSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(loadProduct.pending, (state) => {
-        state.status = 'loading';
+        state.status = RequestStatus.loading;
         state.product = null;
         state.message = '';
       })
       .addCase(loadProduct.fulfilled, (state, action) => {
-        state.status = 'ready';
+        state.status = RequestStatus.ready;
         state.product = action.payload;
       })
       .addCase(loadProduct.rejected, (state, action) => {
-        state.status = 'error';
+        state.status = RequestStatus.error;
         state.message =
           typeof action.payload === 'string'
             ? action.payload

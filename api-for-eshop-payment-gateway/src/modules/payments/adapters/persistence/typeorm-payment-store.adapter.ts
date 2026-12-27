@@ -1,16 +1,22 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, LessThanOrEqual, QueryFailedError } from 'typeorm';
-import { DeliveryEntity } from '../../../checkout/adapters/persistence/delivery.entity';
+import {
+  DeliveryEntity,
+  DeliveryStatus,
+} from '../../../checkout/adapters/persistence/delivery.entity';
 import { OrderDetailEntity } from '../../../checkout/adapters/persistence/order-detail.entity';
-import { OrderEntity } from '../../../checkout/adapters/persistence/order.entity';
+import {
+  OrderEntity,
+  OrderStatus,
+} from '../../../checkout/adapters/persistence/order.entity';
 import {
   PaymentTransactionConflictError,
   type FinalizePaymentInput,
   type PaymentStorePort,
   type StoredPayment,
 } from '../../ports/payment-store.port';
-import { PaymentEntity } from './payment.entity';
+import { PaymentEntity, PaymentStatus } from './payment.entity';
 
 @Injectable()
 export class TypeormPaymentStoreAdapter implements PaymentStorePort {
@@ -29,7 +35,7 @@ export class TypeormPaymentStoreAdapter implements PaymentStorePort {
   async findDuePending(cutoff: Date): Promise<StoredPayment[]> {
     const payments = await this.dataSource.getRepository(PaymentEntity).find({
       where: {
-        status: 'PENDING',
+        status: PaymentStatus.pending,
         isActive: true,
         expiresAt: LessThanOrEqual(cutoff),
       },
@@ -94,7 +100,7 @@ export class TypeormPaymentStoreAdapter implements PaymentStorePort {
              finalized_at = $4,
              updated_at = now()
          WHERE id = $5
-           AND status = 'PENDING'
+           AND status = $6
            AND is_active = true
          RETURNING id`,
         [
@@ -103,25 +109,26 @@ export class TypeormPaymentStoreAdapter implements PaymentStorePort {
           input.paymentMethodType,
           input.finalizedAt,
           input.paymentId,
+          PaymentStatus.pending,
         ],
       );
       if (affectedRows(updated) !== 1) {
         return false;
       }
 
-      const approved = input.status === 'APPROVED';
+      const approved = input.status === PaymentStatus.approved;
       const orderStatus = approved
-        ? 'PAID'
-        : input.status === 'EXPIRED'
-          ? 'EXPIRED'
-          : 'FAILED';
+        ? OrderStatus.paid
+        : input.status === PaymentStatus.expired
+          ? OrderStatus.expired
+          : OrderStatus.failed;
       await manager.getRepository(OrderEntity).update(
         { id: input.orderId },
         { status: orderStatus },
       );
       await manager.getRepository(DeliveryEntity).update(
         { orderId: input.orderId },
-        { status: approved ? 'ASSIGNED' : 'CANCELLED' },
+        { status: approved ? DeliveryStatus.assigned : DeliveryStatus.cancelled },
       );
 
       const details = await manager.getRepository(OrderDetailEntity).find({

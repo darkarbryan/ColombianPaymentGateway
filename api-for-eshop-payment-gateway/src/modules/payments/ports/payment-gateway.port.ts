@@ -1,11 +1,12 @@
 export const paymentGatewayPort = 'PaymentGatewayPort';
 
-export type GatewayPaymentStatus =
-  | 'PENDING'
-  | 'APPROVED'
-  | 'DECLINED'
-  | 'VOIDED'
-  | 'ERROR';
+export enum GatewayPaymentStatus {
+  pending = 'PENDING',
+  approved = 'APPROVED',
+  declined = 'DECLINED',
+  voided = 'VOIDED',
+  error = 'ERROR',
+}
 
 export type GatewayTransaction = {
   id: string;

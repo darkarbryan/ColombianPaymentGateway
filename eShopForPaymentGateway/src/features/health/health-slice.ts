@@ -2,12 +2,13 @@ import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
 import { apiGet } from '../../infrastructure/http/api-client';
 import { healthMessages } from './health-messages';
 
-export type HealthStatus =
-  | 'idle'
-  | 'checking'
-  | 'ready'
-  | 'serviceUnavailable'
-  | 'providerUnavailable';
+export enum HealthStatus {
+  idle = 'idle',
+  checking = 'checking',
+  ready = 'ready',
+  serviceUnavailable = 'serviceUnavailable',
+  providerUnavailable = 'providerUnavailable',
+}
 
 type HealthState = {
   status: HealthStatus;
@@ -15,7 +16,7 @@ type HealthState = {
 };
 
 const initialState: HealthState = {
-  status: 'idle',
+  status: HealthStatus.idle,
   message: healthMessages.checking,
 };
 
@@ -24,7 +25,7 @@ export const checkHealth = createAsyncThunk('health/check', async () => {
     await apiGet<{ status: 'ok' }>('/api/v1/health');
   } catch {
     return {
-      status: 'serviceUnavailable' as const,
+      status: HealthStatus.serviceUnavailable,
       message: healthMessages.serviceUnavailable,
     };
   }
@@ -33,12 +34,12 @@ export const checkHealth = createAsyncThunk('health/check', async () => {
     await apiGet<{ status: 'ok' }>('/api/v1/health/payment-gateway');
   } catch {
     return {
-      status: 'providerUnavailable' as const,
+      status: HealthStatus.providerUnavailable,
       message: healthMessages.providerUnavailable,
     };
   }
 
-  return { status: 'ready' as const, message: healthMessages.ready };
+  return { status: HealthStatus.ready, message: healthMessages.ready };
 });
 
 const healthSlice = createSlice({
@@ -48,7 +49,7 @@ const healthSlice = createSlice({
   extraReducers: (builder) => {
     builder
       .addCase(checkHealth.pending, (state) => {
-        state.status = 'checking';
+        state.status = HealthStatus.checking;
         state.message = healthMessages.checking;
       })
       .addCase(checkHealth.fulfilled, (state, action) => {

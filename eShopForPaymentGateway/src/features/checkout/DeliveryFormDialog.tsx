@@ -12,7 +12,8 @@ import {
 } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../app/store';
-import { closeDelivery, saveDelivery } from './checkout-slice';
+import { RequestStatus } from '../../shared/request-status';
+import { CheckoutStep, closeDelivery, saveDelivery } from './checkout-slice';
 import {
   emptyDeliveryDetails,
   legalIdTypes,
@@ -38,7 +39,7 @@ const legalIdLabels: Record<LegalIdType, string> = {
 
 export function DeliveryFormDialog() {
   const checkout = useSelector((state: RootState) => state.checkout);
-  if (checkout.step !== 'delivery') {
+  if (checkout.step !== CheckoutStep.delivery) {
     return null;
   }
   return <OpenDeliveryForm initialDetails={checkout.delivery ?? emptyDeliveryDetails} />;
@@ -168,7 +169,7 @@ function OpenDeliveryForm({
             value={details.departmentId}
             error={Boolean(errors.departmentId)}
             helperText={errors.departmentId}
-            disabled={geography.departmentsStatus === 'loading'}
+            disabled={geography.departmentsStatus === RequestStatus.loading}
             onChange={(event) => changeDepartment(event.target.value)}
           >
             {geography.departments.map((department) => (
@@ -184,7 +185,8 @@ function OpenDeliveryForm({
             error={Boolean(errors.cityId)}
             helperText={errors.cityId}
             disabled={
-              !details.departmentId || geography.citiesStatus === 'loading'
+              !details.departmentId ||
+              geography.citiesStatus === RequestStatus.loading
             }
             onChange={(event) => updateField('cityId', event.target.value)}
           >

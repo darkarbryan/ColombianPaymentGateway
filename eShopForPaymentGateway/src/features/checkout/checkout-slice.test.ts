@@ -1,4 +1,4 @@
-import { checkoutReducer, setQuantity, startDelivery } from './checkout-slice';
+import { CheckoutStep, checkoutReducer, setQuantity, startDelivery } from './checkout-slice';
 
 describe('checkoutReducer', () => {
   it('stores the chosen quantity', () => {
@@ -15,7 +15,7 @@ describe('checkoutReducer', () => {
       }),
     );
 
-    expect(state.step).toBe('delivery');
+    expect(state.step).toBe(CheckoutStep.delivery);
     expect(state.quantity).toBe(2);
   });
 });

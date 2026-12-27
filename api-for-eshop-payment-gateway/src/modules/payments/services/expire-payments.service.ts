@@ -8,7 +8,7 @@ import {
 import {
   paymentGatewayPort,
   PaymentGatewayRequestError,
-  type GatewayPaymentStatus,
+  GatewayPaymentStatus,
   type PaymentGatewayPort,
 } from '../ports/payment-gateway.port';
 import {
@@ -16,16 +16,17 @@ import {
   type PaymentStorePort,
   type StoredPayment,
 } from '../ports/payment-store.port';
+import { PaymentStatus } from '../adapters/persistence/payment.entity';
 import {
   expirationCutoff,
   isDueForExpiration,
 } from './payment-expiration';
 
 const finalStatuses: GatewayPaymentStatus[] = [
-  'APPROVED',
-  'DECLINED',
-  'VOIDED',
-  'ERROR',
+  GatewayPaymentStatus.approved,
+  GatewayPaymentStatus.declined,
+  GatewayPaymentStatus.voided,
+  GatewayPaymentStatus.error,
 ];
 
 @Injectable()
@@ -63,7 +64,10 @@ export class ExpirePaymentsService {
 
   private async expireIfDue(payment: StoredPayment): Promise<void> {
     const now = this.clock.now();
-    if (payment.status !== 'PENDING' || !isDueForExpiration(payment.expiresAt, now)) {
+    if (
+      payment.status !== PaymentStatus.pending ||
+      !isDueForExpiration(payment.expiresAt, now)
+    ) {
       return;
     }
 
@@ -73,7 +77,10 @@ export class ExpirePaymentsService {
         await this.payments.finalize({
           paymentId: payment.id,
           orderId: payment.orderId,
-          status: transaction.status as Exclude<GatewayPaymentStatus, 'PENDING'>,
+          status: transaction.status as unknown as Exclude<
+            PaymentStatus,
+            PaymentStatus.pending
+          >,
           statusMessage: transaction.statusMessage,
           paymentMethodType: transaction.paymentMethodType,
           finalizedAt: now,
@@ -85,7 +92,7 @@ export class ExpirePaymentsService {
     await this.payments.finalize({
       paymentId: payment.id,
       orderId: payment.orderId,
-      status: 'EXPIRED',
+      status: PaymentStatus.expired,
       statusMessage: 'El pago expiró.',
       paymentMethodType: null,
       finalizedAt: now,

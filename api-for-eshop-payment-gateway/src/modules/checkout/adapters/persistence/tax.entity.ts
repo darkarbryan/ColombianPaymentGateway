@@ -1,8 +1,9 @@
 import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
+import { ChargeValueType } from '../../charge-codes';
 
-export type TaxValueType = 'FIXED' | 'PERCENTAGE' | 'PER_QUANTITY';
+export { ChargeValueType as TaxValueType };
 
 @Entity({ name: 'taxes' })
 export class TaxEntity extends BaseEntity {
@@ -16,7 +17,7 @@ export class TaxEntity extends BaseEntity {
   description: string;
 
   @Column({ name: 'value_type', type: 'varchar', length: 20 })
-  valueType: TaxValueType;
+  valueType: ChargeValueType;
 
   @Column({
     name: 'default_value',

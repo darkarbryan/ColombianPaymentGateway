@@ -8,7 +8,7 @@ import {
 import {
   paymentGatewayPort,
   PaymentGatewayRequestError,
-  type GatewayPaymentStatus,
+  GatewayPaymentStatus,
   type PaymentGatewayPort,
 } from '../ports/payment-gateway.port';
 import {
@@ -16,6 +16,7 @@ import {
   type PaymentStorePort,
   type StoredPayment,
 } from '../ports/payment-store.port';
+import { PaymentStatus } from '../adapters/persistence/payment.entity';
 import { ExpirePaymentsService } from './expire-payments.service';
 import { isDueForExpiration } from './payment-expiration';
 
@@ -28,10 +29,10 @@ export type PaymentView = {
 };
 
 const finalStatuses: GatewayPaymentStatus[] = [
-  'APPROVED',
-  'DECLINED',
-  'VOIDED',
-  'ERROR',
+  GatewayPaymentStatus.approved,
+  GatewayPaymentStatus.declined,
+  GatewayPaymentStatus.voided,
+  GatewayPaymentStatus.error,
 ];
 
 @Injectable()
@@ -57,7 +58,7 @@ export class GetPaymentService {
       );
     }
 
-    if (payment.status !== 'PENDING') {
+    if (payment.status !== PaymentStatus.pending) {
       return toView(payment);
     }
 
@@ -111,12 +112,15 @@ export class GetPaymentService {
 
     const finalStatus = transaction.status as Exclude<
       GatewayPaymentStatus,
-      'PENDING'
+      GatewayPaymentStatus.pending
     >;
     await this.payments.finalize({
       paymentId: payment.id,
       orderId: payment.orderId,
-      status: finalStatus,
+      status: finalStatus as unknown as Exclude<
+        PaymentStatus,
+        PaymentStatus.pending
+      >,
       statusMessage: transaction.statusMessage,
       paymentMethodType: transaction.paymentMethodType,
       finalizedAt: this.clock.now(),

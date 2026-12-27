@@ -2,17 +2,17 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   PaymentGatewayRequestError,
-  type GatewayPaymentStatus,
+  GatewayPaymentStatus,
   type GatewayTransaction,
   type PaymentGatewayPort,
 } from '../ports/payment-gateway.port';
 
 const gatewayStatuses: GatewayPaymentStatus[] = [
-  'PENDING',
-  'APPROVED',
-  'DECLINED',
-  'VOIDED',
-  'ERROR',
+  GatewayPaymentStatus.pending,
+  GatewayPaymentStatus.approved,
+  GatewayPaymentStatus.declined,
+  GatewayPaymentStatus.voided,
+  GatewayPaymentStatus.error,
 ];
 
 @Injectable()

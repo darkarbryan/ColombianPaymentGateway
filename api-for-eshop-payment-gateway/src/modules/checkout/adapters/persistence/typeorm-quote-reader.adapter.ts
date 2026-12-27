@@ -9,6 +9,7 @@ import type {
   QuoteProduct,
   QuoteReaderPort,
 } from '../../ports/quote-reader.port';
+import { ChargeCode } from '../../charge-codes';
 import type { Charge } from '../../services/calculate-quote';
 import { DeliveryConfigEntity } from './delivery-config.entity';
 import { TaxEntity } from './tax.entity';
@@ -79,7 +80,7 @@ export class TypeormQuoteReaderAdapter implements QuoteReaderPort {
 
   async findActiveDeliveryTaxId(): Promise<string | null> {
     const tax = await this.taxes.findOne({
-      where: { code: 'DELIVERY_FEE', isActive: true },
+      where: { code: ChargeCode.deliveryFee, isActive: true },
     });
     return tax?.id ?? null;
   }

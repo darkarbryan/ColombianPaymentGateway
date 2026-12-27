@@ -6,6 +6,7 @@ import {
   quoteReaderPort,
   type QuoteReaderPort,
 } from '../ports/quote-reader.port';
+import { ChargeCode } from '../charge-codes';
 import { calculateQuote, type QuoteBreakdown } from './calculate-quote';
 
 @Injectable()
@@ -41,9 +42,11 @@ export class QuoteCheckoutService {
 
     const charges = await this.quotes.listActiveCharges();
     const deliveryTaxId = await this.quotes.findActiveDeliveryTaxId();
-    const deliveryCharge = charges.find((charge) => charge.code === 'DELIVERY_FEE');
+    const deliveryCharge = charges.find(
+      (charge) => charge.code === ChargeCode.deliveryFee,
+    );
     if (!deliveryTaxId || !deliveryCharge) {
-      throw this.unsupportedCharge('DELIVERY_FEE is missing');
+      throw this.unsupportedCharge(`${ChargeCode.deliveryFee} is missing`);
     }
 
     const cityFee = await this.quotes.findActiveDeliveryFee(

@@ -1,4 +1,6 @@
-export type ChargeValueType = 'FIXED' | 'PERCENTAGE' | 'PER_QUANTITY';
+import { ChargeCode, ChargeValueType } from '../charge-codes';
+
+export { ChargeValueType };
 
 export type Charge = {
   code: string;
@@ -32,10 +34,10 @@ export type QuoteBreakdown = {
   totalInCents: number;
 };
 
-const supportedCharges: Record<string, ChargeValueType> = {
-  VAT: 'PERCENTAGE',
-  BASE_FEE: 'PERCENTAGE',
-  DELIVERY_FEE: 'FIXED',
+const supportedCharges: Record<ChargeCode, ChargeValueType> = {
+  [ChargeCode.vat]: ChargeValueType.percentage,
+  [ChargeCode.baseFee]: ChargeValueType.percentage,
+  [ChargeCode.deliveryFee]: ChargeValueType.fixed,
 };
 
 /** Rounds a cent amount to whole pesos, half up. */
@@ -50,9 +52,9 @@ export function calculateQuote(input: {
   charges: Charge[];
   deliveryFeeInCents: number;
 }): QuoteBreakdown {
-  const vat = requireCharge(input.charges, 'VAT');
-  const baseFee = requireCharge(input.charges, 'BASE_FEE');
-  requireCharge(input.charges, 'DELIVERY_FEE');
+  const vat = requireCharge(input.charges, ChargeCode.vat);
+  const baseFee = requireCharge(input.charges, ChargeCode.baseFee);
+  requireCharge(input.charges, ChargeCode.deliveryFee);
 
   const lines = input.lines.map((line) => {
     const subtotalInCents = line.unitPriceInCents * line.quantity;
@@ -91,7 +93,7 @@ export function calculateQuote(input: {
   };
 }
 
-function requireCharge(charges: Charge[], code: string): Charge {
+function requireCharge(charges: Charge[], code: ChargeCode): Charge {
   const charge = charges.find((item) => item.code === code);
   if (!charge || charge.valueType !== supportedCharges[code]) {
     throw new Error(`Unsupported charge ${code}`);

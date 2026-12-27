@@ -2,7 +2,12 @@ import { Column, Entity } from 'typeorm';
 import { BaseEntity } from '../../../../shared/persistence/base.entity';
 import { bigintTransformer } from '../../../../shared/persistence/bigint.transformer';
 
-export type OrderStatus = 'PENDING_PAYMENT' | 'PAID' | 'FAILED' | 'EXPIRED';
+export enum OrderStatus {
+  pendingPayment = 'PENDING_PAYMENT',
+  paid = 'PAID',
+  failed = 'FAILED',
+  expired = 'EXPIRED',
+}
 
 @Entity({ name: 'orders' })
 export class OrderEntity extends BaseEntity {

@@ -1,7 +1,8 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+import { CheckoutStep } from './checkout-step';
 import type { DeliveryDetails } from './checkout-types';
 
-export type CheckoutStep = 'product' | 'delivery' | 'summary';
+export { CheckoutStep };
 
 type CheckoutState = {
   step: CheckoutStep;
@@ -11,7 +12,7 @@ type CheckoutState = {
 };
 
 const initialState: CheckoutState = {
-  step: 'product',
+  step: CheckoutStep.product,
   productId: null,
   quantity: 1,
   delivery: null,
@@ -30,14 +31,14 @@ const checkoutSlice = createSlice({
     ) {
       state.productId = action.payload.productId;
       state.quantity = action.payload.quantity;
-      state.step = 'delivery';
+      state.step = CheckoutStep.delivery;
     },
     closeDelivery(state) {
-      state.step = 'product';
+      state.step = CheckoutStep.product;
     },
     saveDelivery(state, action: PayloadAction<DeliveryDetails>) {
       state.delivery = action.payload;
-      state.step = 'summary';
+      state.step = CheckoutStep.summary;
     },
   },
 });
