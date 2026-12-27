@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { checkoutReducer } from '../features/checkout/checkout-slice';
+import { geographyReducer } from '../features/checkout/geography-slice';
 import { healthMessages } from '../features/health/health-messages';
 import { healthReducer } from '../features/health/health-slice';
 import { productsReducer } from '../features/products/products-slice';
@@ -26,6 +27,7 @@ function renderProduct(availableStock = 20) {
       health: healthReducer,
       products: productsReducer,
       checkout: checkoutReducer,
+      geography: geographyReducer,
     },
   });
 
@@ -35,6 +37,12 @@ function renderProduct(availableStock = 20) {
       return {
         ok: true,
         json: async () => ({ ...product, availableStock }),
+      } as Response;
+    }
+    if (url.includes('/api/v1/departments')) {
+      return {
+        ok: true,
+        json: async () => [],
       } as Response;
     }
     return {
@@ -90,7 +98,7 @@ describe('ProductPage', () => {
       screen.getByRole('button', { name: 'Pagar con tarjeta de crédito' }),
     );
     expect(
-      await screen.findByText('Continúa con los datos de entrega.'),
+      await screen.findByRole('heading', { name: 'Datos de entrega' }),
     ).toBeInTheDocument();
   });
 
@@ -124,6 +132,7 @@ describe('ProductPage', () => {
         health: healthReducer,
         products: productsReducer,
         checkout: checkoutReducer,
+        geography: geographyReducer,
       },
     });
 
@@ -167,6 +176,7 @@ describe('ProductPage', () => {
         health: healthReducer,
         products: productsReducer,
         checkout: checkoutReducer,
+        geography: geographyReducer,
       },
     });
 
