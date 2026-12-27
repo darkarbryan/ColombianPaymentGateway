@@ -4,7 +4,7 @@ import type { DeliveryDetails } from './checkout-types';
 
 export { CheckoutStep };
 
-type CheckoutState = {
+export type CheckoutState = {
   step: CheckoutStep;
   productId: string | null;
   quantity: number;
@@ -13,7 +13,7 @@ type CheckoutState = {
   paymentReference: string | null;
 };
 
-const initialState: CheckoutState = {
+export const checkoutInitialState: CheckoutState = {
   step: CheckoutStep.product,
   productId: null,
   quantity: 1,
@@ -24,7 +24,7 @@ const initialState: CheckoutState = {
 
 const checkoutSlice = createSlice({
   name: 'checkout',
-  initialState,
+  initialState: checkoutInitialState,
   reducers: {
     setQuantity(state, action: PayloadAction<number>) {
       state.quantity = action.payload;
@@ -39,6 +39,9 @@ const checkoutSlice = createSlice({
     },
     closeDelivery(state) {
       state.step = CheckoutStep.product;
+    },
+    saveDeliveryDraft(state, action: PayloadAction<DeliveryDetails>) {
+      state.delivery = action.payload;
     },
     saveDelivery(state, action: PayloadAction<DeliveryDetails>) {
       state.delivery = action.payload;
@@ -55,7 +58,7 @@ const checkoutSlice = createSlice({
       state.paymentReference = action.payload.paymentReference;
     },
     resetCheckout() {
-      return initialState;
+      return checkoutInitialState;
     },
   },
 });
@@ -64,6 +67,7 @@ export const {
   setQuantity,
   startDelivery,
   closeDelivery,
+  saveDeliveryDraft,
   saveDelivery,
   rememberOrderRequestKey,
   rememberCheckout,

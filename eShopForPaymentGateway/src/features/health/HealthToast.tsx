@@ -1,4 +1,4 @@
-import { Alert, Slide, Snackbar } from '@mui/material';
+import { Alert, Slide, Snackbar, type SlideProps } from '@mui/material';
 import { useSelector } from 'react-redux';
 import type { RootState } from '../../app/store';
 import { HealthStatus } from './health-slice';
@@ -16,7 +16,7 @@ export function HealthToast() {
       open={open}
       anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
       slots={{ transition: Slide }}
-      slotProps={{ transition: { direction: 'left' } }}
+      slotProps={{ transition: { direction: 'left' } as SlideProps }}
       sx={{
         '&&': {
           top: 'auto',

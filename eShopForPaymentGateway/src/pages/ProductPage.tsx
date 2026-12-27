@@ -11,7 +11,7 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import type { AppDispatch, RootState } from '../app/store';
-import { startDelivery } from '../features/checkout/checkout-slice';
+import { setQuantity, startDelivery } from '../features/checkout/checkout-slice';
 import { DeliveryFormDialog } from '../features/checkout/DeliveryFormDialog';
 import { PaymentSummaryBackdrop } from '../features/checkout/PaymentSummaryBackdrop';
 import { HealthToast } from '../features/health/HealthToast';
@@ -26,9 +26,19 @@ export function ProductPage() {
   const { productId = '' } = useParams();
   const dispatch = useDispatch<AppDispatch>();
   const health = useSelector((state: RootState) => state.health);
+  const checkout = useSelector((state: RootState) => state.checkout);
   const products = useProduct(productId);
   const healthWasUnavailable = useRef(false);
-  const [quantity, setLocalQuantity] = useState(1);
+  const [quantity, setLocalQuantity] = useState(() =>
+    checkout.productId === null || checkout.productId === productId
+      ? checkout.quantity
+      : 1,
+  );
+
+  function changeQuantity(nextQuantity: number) {
+    setLocalQuantity(nextQuantity);
+    dispatch(setQuantity(nextQuantity));
+  }
 
   useEffect(() => {
     void dispatch(checkHealth());
@@ -126,7 +136,7 @@ export function ProductPage() {
                 quantity={quantity}
                 maxQuantity={product.availableStock}
                 disabled={outOfStock}
-                onChange={setLocalQuantity}
+                onChange={changeQuantity}
               />
             </Box>
             <Button

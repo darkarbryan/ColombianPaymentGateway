@@ -13,7 +13,12 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import type { AppDispatch, RootState } from '../../app/store';
 import { RequestStatus } from '../../shared/request-status';
-import { CheckoutStep, closeDelivery, saveDelivery } from './checkout-slice';
+import {
+  CheckoutStep,
+  closeDelivery,
+  saveDelivery,
+  saveDeliveryDraft,
+} from './checkout-slice';
 import {
   emptyDeliveryDetails,
   legalIdTypes,
@@ -64,12 +69,17 @@ function OpenDeliveryForm({
     }
   }, [dispatch, initialDetails.departmentId]);
 
+  function rememberDetails(next: DeliveryDetails) {
+    setDetails(next);
+    dispatch(saveDeliveryDraft(next));
+  }
+
   function updateField(field: DeliveryField, value: string) {
-    setDetails((current) => ({ ...current, [field]: value }));
+    rememberDetails({ ...details, [field]: value });
   }
 
   function changeDepartment(departmentId: string) {
-    setDetails((current) => ({ ...current, departmentId, cityId: '' }));
+    rememberDetails({ ...details, departmentId, cityId: '' });
     if (departmentId) {
       void dispatch(loadCities(departmentId));
     } else {
