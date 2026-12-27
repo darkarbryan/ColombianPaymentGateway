@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { Transform } from 'class-transformer';
-import { IsString, MaxLength, MinLength } from 'class-validator';
+import { IsString, Matches, MaxLength, MinLength } from 'class-validator';
 
 export class RegisterPaymentTransactionDto {
   @ApiProperty({
@@ -11,5 +11,6 @@ export class RegisterPaymentTransactionDto {
   @IsString()
   @MinLength(1)
   @MaxLength(80)
+  @Matches(/^[A-Za-z0-9._-]+$/)
   gatewayTransactionId: string;
 }

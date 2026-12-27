@@ -17,8 +17,9 @@ Copia `.env.example` a `.env`. No versiones `.env`. Las URLs y llaves de la pasa
 | Variable | Uso |
 |---|---|
 | `PORT` | Puerto HTTP. Por defecto `3000` |
-| `CORS_ORIGIN` | Origen permitido del frontend |
+| `CORS_ORIGIN` | Origen permitido del frontend. En despliegue es la URL de Vercel. Varios orígenes se separan por coma |
 | `DATABASE_URL` | Postgres. En local: `postgres://eshop:eshop@localhost:5433/eshop` |
+| `DATABASE_SSL` | `true` cuando el Postgres administrado exige TLS. En local queda en `false` |
 | `PAYMENT_GATEWAY_BASE_URL` | URL base de Sandbox |
 | `PAYMENT_GATEWAY_MERCHANT_INFO_PATH` | Ruta de información del comercio |
 | `PAYMENT_GATEWAY_TRANSACTION_PATH` | Ruta para consultar una transacción |
@@ -37,7 +38,9 @@ pnpm install
 pnpm db:reset
 ```
 
-`pnpm db:reset` borra el esquema, aplica las migraciones y carga el seed. Arrancar la API no crea tablas. Para solo migrar: `pnpm migration:run`. Para repetir el seed: `pnpm seed`.
+`pnpm db:reset` borra el esquema, aplica las migraciones y carga el seed. Arrancar la API en local no crea tablas. Para solo migrar: `pnpm migration:run`. Para repetir el seed: `pnpm seed`. El seed no reinicia el stock si el producto ya existe.
+
+En el contenedor de despliegue, el arranque ejecuta `deploy-database` y después la API. Ese paso aplica migraciones pendientes y carga el seed.
 
 El seed deja el producto `8f3c1a2e-4b6d-4e91-9c0a-1f2e3d4c5b6a` con precio `11900000` centavos y stock `20`.
 
@@ -69,7 +72,9 @@ También puedes levantar API y Postgres con `docker compose up --build`. En ese 
 | `PATCH` | `/api/v1/payments/:reference` | Registra el id de la transacción del Widget |
 | `GET` | `/api/v1/payments/:reference` | Estado del pago |
 
-Los errores al cliente responden `code`, `message` y `correlationId`. El detalle técnico queda en `application_error`.
+Los errores al cliente responden `code`, `message` y `correlationId`. El detalle técnico de las fallas 5xx queda en `application_error`.
+
+Cada IP puede hacer 120 requests por minuto. Crear un checkout admite 10 por minuto y el health de la pasarela admite 20 por minuto. Si se supera el límite, la respuesta es `RATE_LIMIT_EXCEEDED`.
 
 ## Tests y cobertura
 
@@ -83,9 +88,9 @@ Resultado de `pnpm run test:cov`:
 
 | Métrica | Cobertura |
 |---|---|
-| Statements | 96.2% |
-| Branches | 80.94% |
-| Functions | 94.32% |
-| Lines | 95.92% |
+| Statements | 95.69% |
+| Branches | 80.7% |
+| Functions | 94.66% |
+| Lines | 95.4% |
 
 El umbral del proyecto es 80% en las cuatro métricas.

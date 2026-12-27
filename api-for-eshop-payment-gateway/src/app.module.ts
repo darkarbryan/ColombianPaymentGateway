@@ -8,6 +8,7 @@ import { HealthModule } from './modules/health/health.module';
 import { PaymentsModule } from './modules/payments/payments.module';
 import { ProductsModule } from './modules/products/products.module';
 import { validateEnv } from './shared/config/validate-env';
+import { readDatabaseSsl } from './shared/persistence/database-ssl';
 import { schemaMigrations } from './shared/persistence/migrations';
 import { PersistenceModule } from './shared/persistence/persistence.module';
 
@@ -24,6 +25,7 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       useFactory: (configService: ConfigService) => ({
         type: 'postgres',
         url: configService.getOrThrow<string>('DATABASE_URL'),
+        ssl: readDatabaseSsl(configService.getOrThrow<string>('DATABASE_URL')),
         autoLoadEntities: true,
         synchronize: false,
         migrationsRun: false,

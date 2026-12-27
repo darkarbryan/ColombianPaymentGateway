@@ -8,6 +8,7 @@ export const errorCodes = {
   insufficientStock: 'INSUFFICIENT_STOCK',
   orderRequestConflict: 'ORDER_REQUEST_CONFLICT',
   paymentTransactionConflict: 'PAYMENT_TRANSACTION_CONFLICT',
+  rateLimitExceeded: 'RATE_LIMIT_EXCEEDED',
   internalError: 'INTERNAL_ERROR',
 } as const;
 
@@ -23,5 +24,6 @@ export const clientMessages = {
   orderRequestConflict: 'Esta solicitud de compra ya existe con otros datos.',
   paymentTransactionConflict:
     'Esta transacción de pago no se puede asociar a la compra.',
+  rateLimitExceeded: 'Hay demasiadas solicitudes. Espera un momento e intenta de nuevo.',
   internalError: 'No pudimos completar la operación. Intenta más tarde.',
 } as const;

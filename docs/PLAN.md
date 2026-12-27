@@ -315,7 +315,7 @@ F08 puede empezar en paralelo con F03 cuando F02 esté listo, porque la página 
 
 **Listo cuando:** el flujo de cinco pantallas funciona en las URLs públicas.
 
-**Pendiente que afecta este feature:** confirmar Render, el plan del servicio y dónde se aloja el frontend. El cron de F07 depende de que el backend no se suspenda.
+**Despliegue acordado:** API y base en Render, plan gratuito, y frontend en Vercel (D-021). El cron corre mientras la instancia no esté suspendida. Los controles de abuso y validación están en D-022.
 
 ---
 
@@ -336,4 +336,3 @@ No forman parte del mínimo para terminar la prueba:
 | Pendiente | Feature afectado |
 |---|---|
 | Dónde vive el margen de gracia de 120 segundos | F07 |
-| Render, plan del servicio y alojamiento del frontend | F07 y F14 |

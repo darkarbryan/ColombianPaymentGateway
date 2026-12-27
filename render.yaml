@@ -1,0 +1,38 @@
+databases:
+  - name: colombian-payment-db
+    plan: free
+    databaseName: eshop
+    user: eshop
+
+services:
+  - type: web
+    name: colombian-payment-api
+    runtime: docker
+    plan: free
+    rootDir: api-for-eshop-payment-gateway
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: colombian-payment-db
+          property: connectionString
+      - key: DATABASE_SSL
+        value: "true"
+      - key: CORS_ORIGIN
+        sync: false
+      - key: PAYMENT_GATEWAY_BASE_URL
+        sync: false
+      - key: PAYMENT_GATEWAY_MERCHANT_INFO_PATH
+        value: /merchants/info
+      - key: PAYMENT_GATEWAY_TRANSACTION_PATH
+        value: /transactions
+      - key: PAYMENT_GATEWAY_PUBLIC_KEY
+        sync: false
+      - key: PAYMENT_GATEWAY_PRIVATE_KEY
+        sync: false
+      - key: PAYMENT_GATEWAY_INTEGRITY_SECRET
+        sync: false
+      - key: PAYMENT_GATEWAY_EVENTS_SECRET
+        sync: false

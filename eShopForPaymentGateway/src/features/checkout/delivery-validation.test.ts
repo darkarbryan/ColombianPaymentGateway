@@ -33,6 +33,19 @@ describe('validateDelivery', () => {
     expect(errors.addressLine2).toBe('Usa máximo 180 caracteres.');
   });
 
+  it('rejects markup in a name and a document with symbols', () => {
+    const errors = validateDelivery({
+      ...validDetails,
+      fullName: '<script>Ana</script>',
+      legalId: '12 34',
+    });
+
+    expect(errors.fullName).toBe('Quita los caracteres no permitidos.');
+    expect(errors.legalId).toBe(
+      'Ingresa un documento de 4 a 40 letras, números o guiones.',
+    );
+  });
+
   it('rejects empty required fields and an invalid email', () => {
     const errors = validateDelivery({
       ...emptyDeliveryDetails,

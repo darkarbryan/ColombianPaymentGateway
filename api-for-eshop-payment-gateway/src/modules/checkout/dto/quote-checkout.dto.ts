@@ -1,12 +1,14 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 import {
+  ArrayMaxSize,
   ArrayMinSize,
   IsArray,
   IsInt,
   IsOptional,
   IsUUID,
   Matches,
+  Max,
   Min,
   ValidateNested,
 } from 'class-validator';
@@ -19,6 +21,7 @@ export class QuoteItemDto {
   @ApiProperty({ example: 1, minimum: 1 })
   @IsInt()
   @Min(1)
+  @Max(20)
   quantity: number;
 }
 
@@ -26,6 +29,7 @@ export class QuoteCheckoutDto {
   @ApiProperty({ type: [QuoteItemDto] })
   @IsArray()
   @ArrayMinSize(1)
+  @ArrayMaxSize(5)
   @ValidateNested({ each: true })
   @Type(() => QuoteItemDto)
   items: QuoteItemDto[];

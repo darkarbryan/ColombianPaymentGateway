@@ -1,4 +1,4 @@
-import { Body, Controller, Param, Patch } from '@nestjs/common';
+import { Body, Controller, Param, ParseUUIDPipe, Patch } from '@nestjs/common';
 import {
   ApiOkResponse,
   ApiOperation,
@@ -24,11 +24,14 @@ export class RegisterPaymentTransactionController {
   @ApiOperation({
     summary: 'Register the widget transaction id',
   })
-  @ApiParam({ name: 'reference', example: 'pay-ref-1' })
+  @ApiParam({
+    name: 'reference',
+    example: '402388bf-e1f3-43ff-8234-8260d5d0b674',
+  })
   @ApiOkResponse({
     schema: {
       example: {
-        reference: 'pay-ref-1',
+        reference: '402388bf-e1f3-43ff-8234-8260d5d0b674',
         gatewayTransactionId: '1234-1609459200-12345',
         status: 'PENDING',
       },
@@ -37,7 +40,7 @@ export class RegisterPaymentTransactionController {
   @ApiResponse({ status: 404, type: ApiErrorResponse })
   @ApiResponse({ status: 409, type: ApiErrorResponse })
   execute(
-    @Param('reference') reference: string,
+    @Param('reference', new ParseUUIDPipe()) reference: string,
     @Body() body: RegisterPaymentTransactionDto,
   ): Promise<RegisteredPaymentView> {
     return this.registerPaymentTransactionService.execute(reference, body);

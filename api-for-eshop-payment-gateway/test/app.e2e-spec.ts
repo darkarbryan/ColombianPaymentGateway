@@ -21,7 +21,7 @@ describe('Health (e2e)', () => {
       .useValue({ ping: async () => undefined })
       .compile();
 
-    app = moduleFixture.createNestApplication();
+    app = moduleFixture.createNestApplication({ bodyParser: false });
     configureApp(app);
     configureOpenApi(app);
     await app.init();
@@ -39,6 +39,22 @@ describe('Health (e2e)', () => {
       .get('/api/v1/health/payment-gateway')
       .expect(200)
       .expect({ status: 'ok' });
+  });
+
+  it('sets security headers and rejects a payment reference that is not a UUID', async () => {
+    const health = await request(app.getHttpServer())
+      .get('/api/v1/health')
+      .expect(200);
+
+    expect(health.headers['x-content-type-options']).toBe('nosniff');
+    expect(health.headers['x-powered-by']).toBeUndefined();
+
+    const payment = await request(app.getHttpServer())
+      .get('/api/v1/payments/not-a-uuid')
+      .expect(400);
+
+    expect(payment.body.code).toBe('VALIDATION_ERROR');
+    expect(payment.body.correlationId).toEqual(expect.any(String));
   });
 
   it('GET /api/docs-json', async () => {

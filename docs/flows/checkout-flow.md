@@ -269,5 +269,6 @@ En todos los casos el frontend limpia el estado de checkout y vuelve a la págin
 
 ## 11. Pendientes que afectan este flujo
 
-- Plataforma de despliegue del backend, que define cómo se ejecuta el cron de expiración (D-012).
+- En el plan gratuito de Render la API puede suspenderse; el cron corre mientras la instancia está despierta y la consulta de un pago vencido también expira (D-012, D-021).
+- La API limita requests por IP y valida formato de los datos de entrega y de la referencia del pago (D-022).
 - Dónde vive el margen de gracia de expiración.

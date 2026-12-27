@@ -39,6 +39,19 @@ pnpm dev
 
 La tienda queda en `http://localhost:5173`. La API queda en `http://localhost:3000`. El contrato está en `http://localhost:3000/api/docs`.
 
+## Despliegue
+
+La API y Postgres se publican en Render. La tienda se publica en Vercel.
+
+1. En Render, crea un Blueprint desde este repositorio con [`render.yaml`](render.yaml).
+2. Completa las variables secretas de la pasarela. No las subas al repositorio.
+3. Espera a que la API responda en `/api/v1/health`.
+4. En Vercel, importa el repositorio con directorio raíz `eShopForPaymentGateway`. Define `VITE_API_URL` con la URL pública de la API y `VITE_WIDGET_SCRIPT_URL` con la URL del script del Widget.
+5. En Render, pon en `CORS_ORIGIN` la URL pública de Vercel y vuelve a desplegar la API.
+6. Abre la URL de Vercel y recorre el checkout.
+
+El plan gratuito suspende la API si no hay tráfico y la base gratuita vence a los 30 días. Al despertar, la primera carga puede tardar. El detalle está en D-021. Los límites por IP y las validaciones están en D-022.
+
 ## Documentación por aplicación
 
 - API: [`api-for-eshop-payment-gateway/README.md`](api-for-eshop-payment-gateway/README.md)

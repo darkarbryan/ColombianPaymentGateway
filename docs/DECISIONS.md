@@ -499,7 +499,7 @@ La consulta de una transacción usa la llave privada y ocurre solo en el backend
 - Postgres corre en Docker. En esta máquina se publica en el puerto `5433`, porque el `5432` puede estar ocupado.
 - El backend tiene `Dockerfile` y un servicio en `docker-compose`, para levantar API y base con un comando al probar o desplegar.
 - En desarrollo diario, la API se ejecuta con `pnpm start:dev` y se conecta al Postgres de Docker.
-- El frontend se desarrolla con Vite en local. Dockerizarlo queda para el despliegue, si hace falta.
+- El frontend se desarrolla con Vite en local. En el despliegue se publica en Vercel (D-021).
 
 **Consecuencias**
 - No es necesario instalar Postgres en la máquina.
@@ -537,7 +537,44 @@ La consulta de una transacción usa la llave privada y ocurre solo en el backend
 
 ---
 
+## D-021 · API y base en Render; frontend en Vercel
+
+**Estado:** Aceptada · **Área:** Backend / Frontend
+
+**Decisión**
+- La API y Postgres se publican en Render, según el Blueprint `render.yaml`.
+- El plan de la API y de la base es `free`. La base gratuita vence a los 30 días.
+- El frontend se publica en Vercel. `eShopForPaymentGateway/vercel.json` reescribe las rutas de la SPA a `index.html` y agrega headers de seguridad.
+- Los secretos de la pasarela se cargan en Render. `VITE_API_URL` y `VITE_WIDGET_SCRIPT_URL` se cargan en Vercel. Ninguno se versiona.
+- `CORS_ORIGIN` en Render es la URL pública de Vercel. Puede listar varios orígenes separados por coma, por ejemplo producción y una vista previa.
+- El contenedor de la API aplica migraciones y seed antes de escuchar. El proceso Nest sigue sin `synchronize` ni `migrationsRun`.
+- El seed no reinicia el stock si el producto ya tiene existencias.
+
+**Consecuencias**
+- El plan gratuito suspende la API cuando no hay tráfico. El cron de expiración solo corre mientras la instancia está despierta. Al consultar un pago `PENDING` vencido, la expiración se aplica igual (D-012).
+- El navegador llama a la API pública de Render desde el origen de Vercel.
+
+---
+
+## D-022 · Controles contra abuso, inyección y XSS
+
+**Estado:** Aceptada · **Área:** Backend / Frontend
+
+**Decisión**
+- Cada IP puede hacer 120 requests por minuto. Crear un checkout queda en 10 por minuto y el health de la pasarela en 20 por minuto. `GET /api/v1/health` no entra en ese límite, porque Render lo usa para saber si la API está viva.
+- Detrás de Render, la API confía en un proxy para leer la IP real.
+- El cuerpo JSON se limita a 32 KB.
+- La API responde headers de seguridad y oculta `X-Powered-By`. El recurso puede leerse desde el origen de Vercel.
+- Los identificadores de producto, departamento y pago deben ser UUID. Cantidad, teléfono, documento y textos de entrega tienen formato y tamaño máximos.
+- Las consultas SQL usan parámetros. React muestra los textos como texto, no como HTML.
+- Un 429 responde con mensaje amigable y `correlationId`. Solo las fallas 5xx se guardan en `application_error`, para que un abuso de validación no llene la base.
+
+**Consecuencias**
+- Un cliente que excede el límite recibe `RATE_LIMIT_EXCEEDED`.
+- El frontend valida nombre, teléfono y documento antes de enviar el checkout.
+
+---
+
 ## Pendientes por decidir
 
-- Plataforma de despliegue del backend. Se planea Render de forma inicial; falta confirmar el plan (siempre encendido o con suspensión) y dónde se aloja el frontend, porque eso define cómo corre el cron (D-012).
 - Dónde vive el margen de gracia de expiración (120 s), que no forma parte de `taxes`.
