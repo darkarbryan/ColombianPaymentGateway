@@ -12,6 +12,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import type { AppDispatch, RootState } from '../app/store';
 import { startDelivery } from '../features/checkout/checkout-slice';
+import { DeliveryFormDialog } from '../features/checkout/DeliveryFormDialog';
 import { checkHealth } from '../features/health/health-slice';
 import { QuantitySelector } from '../features/products/QuantitySelector';
 import { useProduct } from '../features/products/use-product';
@@ -100,14 +101,15 @@ export function ProductPage() {
             >
               Pagar con tarjeta de crédito
             </Button>
-            {checkout.step === 'delivery' ? (
+            {checkout.step === 'summary' ? (
               <Typography sx={{ mt: 2 }}>
-                Continúa con los datos de entrega.
+                Revisa el resumen antes de pagar.
               </Typography>
             ) : null}
           </CardContent>
         </Card>
       ) : null}
+      <DeliveryFormDialog />
     </Box>
   );
 }
